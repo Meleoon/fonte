@@ -1,0 +1,15 @@
+# Fonte (PWA de musculation, iPhone)
+
+- Choix validés (déc. 2026) : PWA Vite + Preact + Dexie, dépôt public + GitHub Pages, synchro future Cloudflare Workers + D1,
+  pas de compte (appareil associé par code), kg seulement, français, thème sombre graphite / orange braise.
+- Inspiré de Hevy pour les fonctions seulement : aucun texte, image, nom ou donnée copiés de Hevy.
+- JAMAIS de clé, secret ou donnée perso dans le dépôt (secrets Cloudflare : `wrangler secret`, GitHub Secrets).
+- Chaque enregistrement synchronisable a `id` (UUID créé sur le téléphone), `updatedAt` (ms) et `deleted` (suppression douce) :
+  ne jamais supprimer pour de vrai ni réutiliser un id. Les `id` de `app/src/exercises.js` sont stables (historique, API, Dashboard).
+- Séance en cours : clé `active` de la table `kv`, réécrite à chaque modification. Séances finies : table `workouts`
+  (séries `type` n/w/d/f, `kg`, `reps`, `sec`, `m`, `rpe`, `pr`).
+- Pendant la séance : pavé numérique maison (pas le clavier iOS). Pas de vibration sur iPhone ; repos = son + flash + Wake Lock.
+- Tests : `cd app && npm test` ; aperçu : `.claude/launch.json` (« fonte », port 4173, version build avec service worker :
+  recharger deux fois après un build pour voir la nouvelle version).
+- Le Dashboard (E:\Perso\Dashboard\dashboard-persoV7) lira les données par son `server.js` (format de `/api/hevy`) ; nouveaux
+  noms d'exercices → table `LIFTS` de son `public/modules5.js`.
