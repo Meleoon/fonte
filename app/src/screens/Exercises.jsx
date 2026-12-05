@@ -1,0 +1,126 @@
+import { useState } from 'preact/hooks';
+import { MUSCLES, EQUIPMENT, TYPES, search, LIBRARY } from '../exercises.js';
+import { useExercises, useLive, finishedWorkouts, save, remove, uid } from '../db.js';
+import { bests, fmtKg, fmtSec } from '../calc.js';
+import { Sheet, Icon, toast, dateFr } from '../ui.jsx';
+
+const GROUPS = [...new Set(Object.values(MUSCLES).map(m => m.group))];
+
+export function MuscleSelect({ value, onChange }) {
+  return (
+    <select value={value} onChange={e => onChange(e.target.value)} aria-label="Muscle">
+      <option value="">Tous les muscles</option>
+      {GROUPS.map(g => (
+        <optgroup label={g}>
+          {Object.keys(MUSCLES).filter(k => MUSCLES[k].group === g).length > 1 && <option value={'g:' + g}>{g} (tout)</option>}
+          {Object.entries(MUSCLES).filter(([, m]) => m.group === g).map(([k, m]) => <option value={k}>{m.label}</option>)}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
+
+// Liste filtrable. pick : (ids[]) => void pour le mode sélection multiple.
+export function ExerciseList({ pick, onCancel }) {
+  const all = useExercises();
+  const [q, setQ] = useState(''), [mu, setMu] = useState(''), [eq, setEq] = useState('');
+  const [sel, setSel] = useState([]);
+  const [open, setOpen] = useState(null), [edit, setEdit] = useState(null);
+  const list = search(all, q, mu, eq);
+
+  return (
+    <div class="ex-list">
+      <div class="filters">
+        <input type="search" placeholder="Rechercher (français ou anglais)" value={q} onInput={e => setQ(e.target.value)} />
+        <div class="row2">
+          <MuscleSelect value={mu} onChange={setMu} />
+          <select value={eq} onChange={e => setEq(e.target.value)} aria-label="Équipement">
+            <option value="">Tout équipement</option>
+            {Object.entries(EQUIPMENT).map(([k, v]) => <option value={k}>{v}</option>)}
+          </select>
+        </div>
+      </div>
+      {!pick && <button class="btn ghost wide" onClick={() => setEdit({})}><Icon n="plus" /> Créer un exercice</button>}
+      <div class="count">{list.length} exercice{list.length > 1 ? 's' : ''}</div>
+      {list.map(e => {
+        const on = sel.includes(e.id);
+        return (
+          <button class={'ex-row' + (on ? ' on' : '')} onClick={() => pick ? setSel(on ? sel.filter(x => x !== e.id) : [...sel, e.id]) : setOpen(e)}>
+            <span class="ex-badge">{(MUSCLES[e.muscle]?.label || '?').slice(0, 2)}</span>
+            <span class="ex-txt"><b>{e.name}</b><small>{MUSCLES[e.muscle]?.label} · {EQUIPMENT[e.equipment]}{e.custom ? ' · perso' : ''}</small></span>
+            {pick && <span class="tick">{on ? <Icon n="check" /> : ''}</span>}
+          </button>
+        );
+      })}
+      {pick && (
+        <div class="pick-bar">
+          <button class="btn ghost" onClick={onCancel}>Annuler</button>
+          <button class="btn" disabled={!sel.length} onClick={() => pick(sel)}>Ajouter {sel.length || ''}</button>
+        </div>
+      )}
+      {open && <ExerciseDetail ex={open} onClose={() => setOpen(null)} onEdit={() => { setEdit(open); setOpen(null); }} />}
+      {edit && <ExerciseForm ex={edit} onClose={() => setEdit(null)} />}
+    </div>
+  );
+}
+
+function ExerciseDetail({ ex, onClose, onEdit }) {
+  const ws = useLive(finishedWorkouts, [], []);
+  const b = bests(ws, ex.id);
+  const hist = ws.filter(w => w.exercises.some(e => e.exId === ex.id)).slice(0, 8);
+  return (
+    <Sheet title={ex.name} onClose={onClose} full>
+      <p class="muted">{MUSCLES[ex.muscle]?.label}{ex.secondary?.length ? ' · aussi : ' + ex.secondary.map(m => MUSCLES[m]?.label).join(', ') : ''}</p>
+      <p class="muted">{EQUIPMENT[ex.equipment]} · {TYPES[ex.type]}</p>
+      {ex.desc && <p>{ex.desc}</p>}
+      <h3>Records</h3>
+      <div class="stats">
+        {ex.type === 'kg' && <><div><b>{fmtKg(b.kg) || '–'}</b><small>kg max</small></div><div><b>{fmtKg(Math.round(b.e1rm)) || '–'}</b><small>1RM estimé</small></div><div><b>{fmtKg(b.vol) || '–'}</b><small>meilleure série (kg)</small></div></>}
+        {(ex.type === 'pdc' || ex.type === 'assist') && <div><b>{b.reps || '–'}</b><small>reps max</small></div>}
+        {(ex.type === 'duree' || ex.type === 'cardio') && <div><b>{fmtSec(b.sec) || '–'}</b><small>durée max</small></div>}
+      </div>
+      <h3>Dernières séances</h3>
+      {!hist.length && <p class="muted">Pas encore fait.</p>}
+      {hist.map(w => (
+        <div class="hist-line">
+          <span>{dateFr(w.start)}</span>
+          <span>{w.exercises.filter(e => e.exId === ex.id).flatMap(e => e.sets).filter(s => s.type !== 'w').map(s => s.sec ? fmtSec(s.sec) : `${fmtKg(s.kg) || 0}×${s.reps}`).join(' · ')}</span>
+        </div>
+      ))}
+      {ex.custom && <button class="btn ghost wide" onClick={onEdit}>Modifier l’exercice</button>}
+    </Sheet>
+  );
+}
+
+function ExerciseForm({ ex, onClose }) {
+  const [f, setF] = useState({ name: '', alias: '', muscle: 'pecs', secondary: [], equipment: 'barre', type: 'kg', desc: '', ...ex });
+  const set = (k, v) => setF({ ...f, [k]: v });
+  const ok = async () => {
+    if (!f.name.trim()) return toast('Donne un nom à l’exercice.');
+    await save('exercises', { ...f, id: f.id || uid(), name: f.name.trim(), custom: true });
+    onClose();
+  };
+  return (
+    <Sheet title={ex.id ? 'Modifier l’exercice' : 'Nouvel exercice'} onClose={onClose} full>
+      <label>Nom<input value={f.name} onInput={e => set('name', e.target.value)} /></label>
+      <label>Autres noms (recherche)<input value={f.alias} onInput={e => set('alias', e.target.value)} /></label>
+      <label>Muscle principal<select value={f.muscle} onChange={e => set('muscle', e.target.value)}>{Object.entries(MUSCLES).map(([k, m]) => <option value={k}>{m.group} – {m.label}</option>)}</select></label>
+      <fieldset><legend>Muscles secondaires</legend>
+        <div class="chips">{Object.entries(MUSCLES).filter(([k]) => k !== f.muscle).map(([k, m]) => (
+          <button type="button" class={'chip' + (f.secondary.includes(k) ? ' on' : '')} onClick={() => set('secondary', f.secondary.includes(k) ? f.secondary.filter(x => x !== k) : [...f.secondary, k])}>{m.label}</button>
+        ))}</div>
+      </fieldset>
+      <label>Équipement<select value={f.equipment} onChange={e => set('equipment', e.target.value)}>{Object.entries(EQUIPMENT).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+      <label>Type<select value={f.type} onChange={e => set('type', e.target.value)}>{Object.entries(TYPES).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+      <label>Description<textarea rows="3" value={f.desc} onInput={e => set('desc', e.target.value)} /></label>
+      <button class="btn wide" onClick={ok}>Enregistrer</button>
+      {ex.id && !LIBRARY.some(l => l.id === ex.id) && <button class="btn ghost danger wide" onClick={async () => { if (confirm('Supprimer cet exercice ? Les séances passées le gardent.')) { await remove('exercises', ex); onClose(); } }}>Supprimer</button>}
+    </Sheet>
+  );
+}
+
+export const ExercisePicker = ({ onPick, onClose }) => (
+  <Sheet title="Ajouter des exercices" onClose={onClose} full>
+    <ExerciseList pick={onPick} onCancel={onClose} />
+  </Sheet>
+);

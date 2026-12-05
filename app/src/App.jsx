@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'preact/hooks';
+import { kvGet, kvSet, db, getSettings } from './db.js';
+import { Icon, Toasts } from './ui.jsx';
+import { Workout, makeWorkout } from './screens/Workout.jsx';
+import { Routines } from './screens/Routines.jsx';
+import { History, WorkoutDetail } from './screens/History.jsx';
+import { ExerciseList } from './screens/Exercises.jsx';
+import { Settings } from './screens/Settings.jsx';
+
+const TABS = [['seance', 'Séance', 'barbell'], ['historique', 'Historique', 'clock'], ['exercices', 'Exercices', 'list'], ['reglages', 'Réglages', 'gear']];
+
+export function App() {
+  const [tab, setTab] = useState('seance');
+  const [active, setActive] = useState(undefined); // undefined = chargement
+  const [summary, setSummary] = useState(null);
+
+  useEffect(() => { kvGet('active', null).then(setActive); }, []);
+
+  // Chaque modification de la séance en cours est écrite tout de suite (rien ne se perd si l'appli est fermée).
+  const update = w => { setActive(w); kvSet('active', w); };
+  const start = async routine => {
+    if (active && !confirm('Une séance est déjà en cours. La remplacer ?')) return;
+    update(await makeWorkout(routine, await getSettings()));
+    setTab('seance');
+  };
+  const finished = async rec => { await db.kv.delete('active'); setActive(null); if (rec) setSummary(rec); };
+
+  if (active === undefined) return null;
+  return (
+    <>
+      <main class={'main' + (active && tab === 'seance' ? ' in-workout' : '')}>
+        {tab === 'seance' && (active ? <Workout w={active} update={update} onFinished={finished} /> : <Routines onStart={start} />)}
+        {tab === 'historique' && <History />}
+        {tab === 'exercices' && <div class="page"><h2>Exercices</h2><ExerciseList /></div>}
+        {tab === 'reglages' && <Settings />}
+      </main>
+      <nav class="tabs">
+        {TABS.map(([id, label, icon]) => (
+          <button class={'tab' + (tab === id ? ' on' : '')} onClick={() => setTab(id)} aria-current={tab === id}>
+            <Icon n={icon} /><span>{label}</span>{id === 'seance' && active && <i class="dot" />}
+          </button>
+        ))}
+      </nav>
+      {summary && <WorkoutDetail w={summary} title="Séance enregistrée 💪" onClose={() => setSummary(null)} />}
+      <Toasts />
+    </>
+  );
+}

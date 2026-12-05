@@ -1,0 +1,76 @@
+// Calculs purs (testés dans calc.test.js).
+
+// 1RM estimé (Epley). Au-delà de 12 reps l'estimation devient peu fiable : on l'ignore.
+export const e1rm = (kg, reps) => (kg > 0 && reps > 0 && reps <= 12 ? (reps === 1 ? kg : kg * (1 + reps / 30)) : 0);
+
+export const round = (x, step = 0.5) => Math.round(x / step) * step;
+
+// Disques à mettre DE CHAQUE CÔTÉ pour atteindre total, avec les disques dispo (gourmand, du plus lourd au plus léger).
+export function plates(total, bar, available) {
+  let side = (total - bar) / 2;
+  if (side < 0) return { plates: [], rest: side * 2 };
+  const out = [];
+  for (const p of [...available].sort((a, b) => b - a)) {
+    while (side >= p - 1e-9) { out.push(p); side -= p; }
+  }
+  return { plates: out, rest: Math.round(side * 2 * 100) / 100 };
+}
+
+// Échauffement vers une charge de travail : barre à vide puis 40/60/80 %, arrondis au plus petit écart de disques.
+export function warmup(work, bar, step = 2.5) {
+  const steps = [[0, 10], [0.4, 8], [0.6, 5], [0.8, 3]];
+  const sets = [];
+  for (const [pct, reps] of steps) {
+    const kg = pct ? Math.max(bar, round(work * pct, step)) : bar;
+    if (kg >= work) break;
+    if (!sets.length || kg > sets[sets.length - 1].kg) sets.push({ kg, reps });
+  }
+  return sets;
+}
+
+export const setVolume = s => (s.kg || 0) * (s.reps || 0);
+
+export function workoutStats(w) {
+  let volume = 0, sets = 0;
+  for (const ex of w.exercises) for (const s of ex.sets) if (s.done && s.type !== 'w') { sets++; volume += setVolume(s); }
+  return { volume, sets, duration: (w.end || Date.now()) - w.start - (w.pausedMs || 0) };
+}
+
+// Meilleures valeurs d'un exercice dans une liste de séances (séries d'échauffement exclues).
+export function bests(workouts, exId) {
+  const b = { kg: 0, e1rm: 0, vol: 0, reps: 0, sec: 0 };
+  for (const w of workouts) for (const ex of w.exercises) if (ex.exId === exId) for (const s of ex.sets) {
+    if (!s.done || s.type === 'w') continue;
+    b.kg = Math.max(b.kg, s.kg || 0);
+    b.e1rm = Math.max(b.e1rm, e1rm(s.kg, s.reps));
+    b.vol = Math.max(b.vol, setVolume(s));
+    b.reps = Math.max(b.reps, s.reps || 0);
+    b.sec = Math.max(b.sec, s.sec || 0);
+  }
+  return b;
+}
+
+// Records battus par une série par rapport aux meilleures valeurs précédentes (b est mis à jour).
+export function newRecords(s, b, type) {
+  if (!s.done || s.type === 'w') return [];
+  const r = [];
+  if (type === 'kg') {
+    if (s.kg > b.kg && b.kg > 0) r.push('kg');
+    if (e1rm(s.kg, s.reps) > b.e1rm && b.e1rm > 0) r.push('1rm');
+    if (setVolume(s) > b.vol && b.vol > 0) r.push('vol');
+  } else if (type === 'pdc') {
+    if (s.reps > b.reps && b.reps > 0) r.push('reps');
+  } else if (type === 'duree' || type === 'cardio') {
+    if (s.sec > b.sec && b.sec > 0) r.push('sec');
+  }
+  b.kg = Math.max(b.kg, s.kg || 0); b.e1rm = Math.max(b.e1rm, e1rm(s.kg, s.reps)); b.vol = Math.max(b.vol, setVolume(s));
+  b.reps = Math.max(b.reps, s.reps || 0); b.sec = Math.max(b.sec, s.sec || 0);
+  return r;
+}
+
+export const fmtKg = x => (x == null || x === '' ? '' : String(Math.round(x * 100) / 100).replace('.', ','));
+export function fmtDur(ms) {
+  const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+  return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+}
+export const fmtSec = t => (t == null || t === '' ? '' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);

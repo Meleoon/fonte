@@ -1,0 +1,30 @@
+# Fonte
+
+Carnet de musculation personnel : PWA pour iPhone, fonctionne hors ligne, données stockées d'abord sur le téléphone.
+
+- `app/` : l'application (Vite + Preact, IndexedDB via Dexie, service worker via vite-plugin-pwa).
+- Déploiement : chaque push sur `main` publie `app/` sur GitHub Pages (`.github/workflows/deploy-app.yml`).
+- Aucune clé, aucun secret, aucune donnée personnelle dans ce dépôt.
+
+## Développer
+
+```
+cd app
+npm install
+npm run dev      # http://localhost:5173 (aussi accessible depuis le téléphone sur le même Wi-Fi)
+npm test         # calculs (1RM, disques, échauffement, records)
+npm run build    # version de production dans app/dist
+```
+
+## Installer sur iPhone
+
+Ouvrir l'adresse GitHub Pages dans Safari → Partager → « Sur l'écran d'accueil ». Ouvrir ensuite l'appli depuis l'icône
+(pas depuis Safari) : c'est ce mode qui garde les données et marche hors ligne.
+
+## Avancement
+
+1. ✅ MVP : séance (chrono, séries, types, supersets, repos, RPE, notes, records, disques, échauffement, écran allumé,
+   sauvegarde continue), routines et dossiers, bibliothèque de 60 exercices, historique, export/import JSON.
+2. ⏳ Statistiques, calendrier, mesures corporelles, export CSV, import CSV d'un historique existant.
+3. ⏳ Synchro Cloudflare Workers + D1, écran « Accès Dashboard » (clé API), `docs/API.md`.
+4. ⏳ Lecture depuis le Dashboard.
