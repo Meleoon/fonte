@@ -10,5 +10,5 @@ ORIGINS = "https://meleoon.github.io,http://localhost:4173,http://localhost:5173
 [[d1_databases]]
 binding = "DB"
 database_name = "fonte"
-database_id = "A_REMPLIR_APRES_wrangler_d1_create"
+database_id = "cc055e57-7b11-4b91-baee-b76872076a76"
 migrations_dir = "migrations"
