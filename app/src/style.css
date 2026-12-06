@@ -231,3 +231,26 @@ fieldset { border: 0; padding: 0; margin: 10px 0; } legend { color: var(--muted)
 .look-card { margin-top: auto; display: flex; align-items: center; gap: 5px; background: var(--card-bg); border: var(--bw) solid var(--line); border-radius: calc(var(--r) / 2); padding: 6px; }
 .look-card span { flex: 1; height: 18px; border-radius: var(--rb); background: var(--accent); box-shadow: var(--btn-shadow); }
 .look-card i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); } .look-card i + i { background: var(--warm); } .look-card i + i + i { background: var(--fail); }
+
+/* Suivi physique */
+.meas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.meas-tile { background: var(--surface2); border: var(--bw) solid transparent; border-radius: 12px; padding: 8px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.meas-tile.on { border-color: var(--accent); }
+.meas-tile > small:first-child { color: var(--muted); font-size: .72rem; }
+.meas-tile b { font-size: 1.1rem; font-variant-numeric: tabular-nums; } .meas-tile b small { font-size: .7rem; color: var(--muted); font-weight: 500; }
+.meas-tile .delta { margin: 0; font-size: .72rem; }
+.meas-line { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; grid-template-columns: 5.5em 1fr 0; font-size: .82rem; }
+.row2 > label { margin: 0; }
+.row2 > .file-btn { margin: 0; align-self: end; }
+.inline-date input { min-height: 48px; }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.photos button { padding: 0; border: 0; background: var(--surface2); border-radius: 10px; overflow: hidden; position: relative; aspect-ratio: 3 / 4; }
+.photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photos small { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; font-size: .68rem; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.7)); text-align: left; }
+.photo-big { width: 100%; height: auto; display: block; border-radius: 12px; }
+.slide { position: relative; width: 100%; overflow: hidden; border-radius: 12px; background: #000; touch-action: pan-y; }
+.slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slide i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.6); }
+.slide span { position: absolute; top: 8px; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font-size: .75rem; }
+.slide-l { left: 8px; } .slide-r { right: 8px; }
+input[type="range"] { padding: 0; min-height: 44px; background: none; border: 0; accent-color: var(--accent); }

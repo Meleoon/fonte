@@ -5,6 +5,7 @@ import { globalStats, streaks, weekStart, dayKey, fmtDur, fmtKg } from '../calc.
 import { Chips, PERIODS, sinceOf } from '../chart.jsx';
 import { Sheet, dateFr } from '../ui.jsx';
 import { WorkoutDetail } from './History.jsx';
+import { Body } from './Body.jsx';
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
@@ -12,7 +13,7 @@ const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 export function Progress({ onStart }) {
   const ws = useLive(finishedWorkouts, [], []);
   const exs = useExercises(), settings = useSettings();
-  const [period, setPeriod] = useState('1m');
+  const [period, setPeriod] = useState('1m'), [view, setView] = useState('entr');
   const [open, setOpen] = useState(null), [day, setDay] = useState(null);
   const byId = Object.fromEntries(exs.map(e => [e.id, e]));
   const n = settings.streakN;
@@ -32,6 +33,8 @@ export function Progress({ onStart }) {
   return (
     <div class="page">
       <h2>Progrès</h2>
+      <Chips items={[['entr', 'Entraînement'], ['corps', 'Corps']]} value={view} onChange={setView} />
+      {view === 'corps' ? <Body /> : <>
 
       <section class="card">
         <h3>Régularité</h3>
@@ -80,6 +83,7 @@ export function Progress({ onStart }) {
       <MonthCalendar ws={ws} onDay={openDay} />
       <YearMap ws={ws} />
 
+      </>}
       {day && (
         <Sheet title={dateFr(day[0].start)} onClose={() => setDay(null)}>
           {day.map(w => <button class="card hist" onClick={() => { setDay(null); setOpen(w); }}><b>{w.name}</b></button>)}

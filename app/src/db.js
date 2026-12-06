@@ -12,6 +12,8 @@ db.version(1).stores({
   measures: 'id, date, updatedAt',
   kv: 'k'
 });
+// Photos : sur ce téléphone seulement (pas dans SYNCED → ni synchro, ni export JSON, ni API Dashboard).
+db.version(2).stores({ photos: 'id, date, pose' });
 
 export const SYNCED = ['workouts', 'routines', 'folders', 'exercises', 'measures'];
 export const uid = () => crypto.randomUUID();

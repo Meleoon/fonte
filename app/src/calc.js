@@ -157,3 +157,25 @@ export function globalStats(workouts, muscleOf, days) {
 
 // Seuls les liens web sont acceptés (jamais « javascript: », « data: » ou autre schéma).
 export const safeUrl = s => { try { const u = new URL(String(s).trim()); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; } };
+
+// Suivi physique : [clé, libellé, unité, maximum plausible].
+export const MEASURES = [
+  ['poids', 'Poids', 'kg', 400], ['gras', 'Masse grasse', '%', 75], ['cou', 'Cou', 'cm', 80], ['epaules', 'Épaules', 'cm', 200],
+  ['poitrine', 'Poitrine', 'cm', 200], ['bras', 'Bras', 'cm', 80], ['taille', 'Tour de taille', 'cm', 250], ['hanches', 'Hanches', 'cm', 250],
+  ['cuisse', 'Cuisse', 'cm', 120], ['mollet', 'Mollet', 'cm', 80]
+];
+// Saisie texte → { values, bad } : virgule acceptée, valeurs hors limites refusées (renvoyées dans bad).
+export function cleanMeasures(raw) {
+  const values = {}, bad = [];
+  for (const [k, label, , max] of MEASURES) {
+    const s = String(raw[k] ?? '').trim().replace(',', '.');
+    if (!s) continue;
+    const v = Number(s);
+    if (Number.isFinite(v) && v > 0 && v <= max) values[k] = Math.round(v * 10) / 10; else bad.push(label);
+  }
+  return { values, bad };
+}
+export const measureSeries = (entries, k) => entries
+  .filter(e => !e.deleted && typeof e.values?.[k] === 'number').map(e => ({ t: e.date, v: e.values[k] })).sort((a, b) => a.t - b.t);
+// Dimensions réduites pour qu'aucun côté ne dépasse max (jamais agrandi).
+export const fitSize = (w, h, max) => { const s = Math.min(1, max / Math.max(w, h)); return { w: Math.round(w * s), h: Math.round(h * s) }; };

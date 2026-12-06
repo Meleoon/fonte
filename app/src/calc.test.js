@@ -73,3 +73,14 @@ test('liens vidéo : seuls http(s) passent', () => {
   assert.equal(safeUrl(' https://youtu.be/abc '), 'https://youtu.be/abc');
   for (const bad of ['javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'data:text/html,x', 'youtube.com/x', '', null]) assert.equal(safeUrl(bad), null, String(bad));
 });
+
+test('suivi physique : saisie, courbes, réduction des photos', async () => {
+  const { cleanMeasures, measureSeries, fitSize } = await import('./calc.js');
+  assert.deepEqual(cleanMeasures({ poids: '81,35', taille: '', bras: '-3', gras: '200', cou: 'abc' }), { values: { poids: 81.4 }, bad: ['Masse grasse', 'Cou', 'Bras'] });
+  const es = [{ date: 3, values: { poids: 80 } }, { date: 1, values: { poids: 82, taille: 90 } }, { date: 2, values: { poids: 81 }, deleted: true }];
+  assert.deepEqual(measureSeries(es, 'poids'), [{ t: 1, v: 82 }, { t: 3, v: 80 }]);
+  assert.deepEqual(measureSeries(es, 'taille'), [{ t: 1, v: 90 }]);
+  assert.deepEqual(fitSize(4032, 3024, 1600), { w: 1600, h: 1200 });
+  assert.deepEqual(fitSize(3024, 4032, 1600), { w: 1200, h: 1600 });
+  assert.deepEqual(fitSize(800, 600, 1600), { w: 800, h: 600 });
+});
