@@ -47,16 +47,15 @@ export function Review({ ws, byId }) {
           <button class="btn wide" onClick={() => setImg(true)}>Créer l’image à partager</button>
         </>
       )}
-      {img && <ImageSheet r={r} kind={kind} onClose={() => setImg(false)} />}
+      {img && <ImageSheet make={() => draw(r, kind)} name={`fonte-bilan-${kind === 'annee' ? new Date(r.from).getFullYear() : new Date(r.from).toISOString().slice(0, 7)}.png`}
+        alt={`Bilan ${titleOf(kind, r.from)}`} onClose={() => setImg(false)} />}
     </section>
   );
 }
 
 // Image 1080 × 1350 aux couleurs du style choisi.
 function draw(r, kind) {
-  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
-  const C = { bg: v('--bg'), surface: v('--surface2'), text: v('--text'), muted: v('--muted'), accent: v('--accent') };
-  const fh = getComputedStyle(document.querySelector('h2') || document.body).fontFamily, fb = getComputedStyle(document.body).fontFamily;
+  const { C, fh, fb } = themeOf();
   const W = 1080, H = 1350, P = 80;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -106,12 +105,21 @@ function draw(r, kind) {
   return c;
 }
 
-function ImageSheet({ r, kind, onClose }) {
+// Couleurs et polices du style choisi, pour dessiner une image.
+export function themeOf() {
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+  return {
+    C: { bg: v('--bg'), surface: v('--surface2'), text: v('--text'), muted: v('--muted'), accent: v('--accent') },
+    fh: getComputedStyle(document.querySelector('h2') || document.body).fontFamily, fb: getComputedStyle(document.body).fontFamily
+  };
+}
+
+export function ImageSheet({ make, name, alt, onClose }) {
   const [url, setUrl] = useState(null), file = useRef(null);
   useEffect(() => {
     let u;
-    draw(r, kind).toBlob(b => {
-      file.current = new File([b], `fonte-bilan-${kind === 'annee' ? new Date(r.from).getFullYear() : new Date(r.from).toISOString().slice(0, 7)}.png`, { type: 'image/png' });
+    make().toBlob(b => {
+      file.current = new File([b], name, { type: 'image/png' });
       setUrl(u = URL.createObjectURL(b));
     }, 'image/png');
     return () => u && URL.revokeObjectURL(u);
@@ -123,7 +131,7 @@ function ImageSheet({ r, kind, onClose }) {
   };
   return (
     <Sheet title="Image à partager" onClose={onClose} full>
-      {url ? <img src={url} class="photo-big" alt={`Bilan ${titleOf(kind, r.from)}`} /> : <p class="muted">Création…</p>}
+      {url ? <img src={url} class="photo-big" alt={alt} /> : <p class="muted">Création…</p>}
       <button class="btn wide" disabled={!url} onClick={share}>Partager ou enregistrer</button>
       <p class="muted small">L’image reprend les couleurs du style choisi (Réglages › Apparence). Rien d’autre que ces chiffres n’est partagé.</p>
     </Sheet>

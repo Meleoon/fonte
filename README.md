@@ -33,5 +33,8 @@ Ouvrir l'adresse GitHub Pages dans Safari → Partager → « Sur l'écran d'acc
    ✅ F : suivi physique (mensurations et courbes, photos par pose compressées et sans métadonnées, comparaison avant/après). Photos locales uniquement.
    ✅ G : bilans mensuel et annuel (comparés à la période précédente) + image 1080×1350 à partager.
    ✅ H : synchro Cloudflare Workers + D1 (`sync/`, en ligne), clés Dashboard, `docs/API.md`.
+   ✅ Niveau : 12 tests, rangs E → S par test, compétence et global, barèmes estimés dans `app/src/baremes.json`
+      (femmes et tranches d'âge dérivées d'OpenPowerlifting et des tables d'Alan Jones, scripts dans `tools/baremes/`),
+      historique, avant/après, rappel de retest, forces et faiblesses, carte de rang à partager.
 3. ✅ Synchro : voir H ci-dessus.
 4. ✅ Lecture depuis le Dashboard (`server.js` : `/api/hevy` lit Fonte dès que `fonte.json` existe).

@@ -17,3 +17,4 @@
   recharger deux fois après un build pour voir la nouvelle version).
 - Le Dashboard (E:\Perso\Dashboard\dashboard-persoV7) lira les données par son `server.js` (format de `/api/hevy`) ; nouveaux
   noms d'exercices → table `LIFTS` de son `public/modules5.js`.
+- Niveau : seuils, pondérations, conditions et sources dans `app/src/baremes.json` (jamais dans le code) ; calcul pur dans `ranks.js` (testé par `ranks.test.js`, dont l'exemple 3,85 → B). Tables `tests` et `profile` (Dexie v3) synchronisées mais jamais exposées par l'API Dashboard. Toujours afficher « barème estimé ».

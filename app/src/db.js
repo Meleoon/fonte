@@ -14,8 +14,10 @@ db.version(1).stores({
 });
 // Photos : sur ce téléphone seulement (pas dans SYNCED → ni synchro, ni export JSON, ni API Dashboard).
 db.version(2).stores({ photos: 'id, date, pose' });
+// Niveau : résultats bruts des tests (rangs recalculés à l'affichage) et profil (sexe, mois de naissance).
+db.version(3).stores({ tests: 'id, date, test, updatedAt', profile: 'id, updatedAt' });
 
-export const SYNCED = ['workouts', 'routines', 'folders', 'exercises', 'measures'];
+export const SYNCED = ['workouts', 'routines', 'folders', 'exercises', 'measures', 'tests', 'profile'];
 export const uid = () => crypto.randomUUID();
 export const save = (table, obj) => db[table].put({ ...obj, updatedAt: Date.now() });
 export const remove = (table, obj) => save(table, { ...obj, deleted: true });

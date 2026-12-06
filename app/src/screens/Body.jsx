@@ -5,8 +5,8 @@ import { LineChart, Chips, PERIODS, sinceOf } from '../chart.jsx';
 import { Icon, Sheet, toast, dateFr } from '../ui.jsx';
 
 const POSES = [['face', 'Face'], ['profil', 'Profil'], ['dos', 'Dos']];
-const toDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const fromDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12).getTime(); };
+export const toDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const fromDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12).getTime(); };
 const unitOf = k => MEASURES.find(m => m[0] === k)[2];
 
 export function Body() {

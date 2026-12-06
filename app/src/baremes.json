@@ -1,0 +1,147 @@
+{
+  "info": "Barèmes estimés. « range » = résultats acceptés à la saisie (pour la force : rapport charge / poids de corps). « ex » = exercices conseillés si la compétence est un point faible. Seuils de base : homme 18-29 ans (fournis par l'utilisateur). « t » = seuil d'entrée de chaque rang E, D, C, B, A, S. Sens « up » : rang atteint si résultat ≥ seuil. Sens « down » (temps) : rang atteint si temps < seuil. t[0] (E) ne sert qu'au calcul du % vers D. « adj » : multiplicateur des seuils par sexe et tranche d'âge ; sexe absent = pas de rang pour ce test.",
+  "ranks": ["E", "D", "C", "B", "A", "S"],
+  "bands": [[18, 29, "18-29"], [30, 39, "30-39"], [40, 49, "40-49"], [50, 120, "50+"]],
+  "competences": [
+    { "id": "force", "label": "Force", "weight": 25, "ex": ["squat", "deadlift", "bench-bb"] },
+    { "id": "maitrise", "label": "Maîtrise du corps", "weight": 20, "ex": ["pullup", "pushup", "dips", "muscle-up"] },
+    { "id": "explo", "label": "Explosivité", "weight": 20, "ex": ["box-jump", "jump-squat", "power-clean", "kb-swing"] },
+    { "id": "vitesse", "label": "Vitesse", "weight": 15, "ex": ["sled-push", "assault-bike", "run-outdoor"] },
+    { "id": "endurance", "label": "Endurance", "weight": 20, "ex": ["run-outdoor", "rowing-machine", "bike", "jump-rope"] }
+  ],
+  "tests": [
+    {
+      "id": "bench", "comp": "force", "label": "Développé couché", "unit": "xbw", "dir": "up", "exId": "bench-bb",
+      "t": [0.5, 0.75, 1, 1.25, 1.5, 1.75], "range": [0.1, 5],
+      "conditions": "Barre olympique, pieds au sol, fesses sur le banc, barre touchée sur la poitrine puis bras tendus. 1RM réel, ou charge × répétitions (2 à 10) pour une estimation.",
+      "safety": "Échauffement progressif, pareur ou barres de sécurité obligatoires. Pas de test si douleur ou blessure.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 1, "40-49": 0.95, "50+": 0.85 },
+        "F": { "18-29": 0.62, "30-39": 0.6, "40-49": 0.57, "50+": 0.51 }
+      },
+      "src": "opl"
+    },
+    {
+      "id": "squat", "comp": "force", "label": "Squat", "unit": "xbw", "dir": "up", "exId": "squat",
+      "t": [0.75, 1, 1.25, 1.5, 1.75, 2], "range": [0.1, 5],
+      "conditions": "Barre sur le dos, pli de la hanche sous le haut du genou, remontée complète. 1RM réel, ou charge × répétitions (2 à 10).",
+      "safety": "Échauffement progressif, barres de sécurité réglées ou pareurs. Pas de test si douleur ou blessure.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 0.96, "40-49": 0.89, "50+": 0.78 },
+        "F": { "18-29": 0.75, "30-39": 0.71, "40-49": 0.65, "50+": 0.56 }
+      },
+      "src": "opl"
+    },
+    {
+      "id": "deadlift", "comp": "force", "label": "Soulevé de terre", "unit": "xbw", "dir": "up", "exId": "deadlift",
+      "t": [1, 1.25, 1.5, 1.75, 2, 2.25], "range": [0.1, 5],
+      "conditions": "Barre au sol, dos neutre, verrouillage hanches et genoux en haut, sans sangles. 1RM réel, ou charge × répétitions (2 à 10).",
+      "safety": "Échauffement progressif, dos neutre ; arrête la série si le dos s'arrondit. Pas de test si douleur ou blessure.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 0.96, "40-49": 0.89, "50+": 0.81 },
+        "F": { "18-29": 0.78, "30-39": 0.74, "40-49": 0.7, "50+": 0.64 }
+      },
+      "src": "opl"
+    },
+    {
+      "id": "pullups", "comp": "maitrise", "label": "Tractions", "unit": "reps", "dir": "up",
+      "t": [0, 3, 6, 10, 15, 20], "range": [0, 100],
+      "conditions": "Prise pronation, départ bras tendus suspendu, menton au-dessus de la barre, sans élan (pas de kipping). Une seule série.",
+      "safety": "Échauffe épaules et coudes. Arrête si douleur.",
+      "adj": { "M": { "18-29": 1, "30-39": 1, "40-49": 1, "50+": 1 } },
+      "adjNote": "Seuils homme 18-29 appliqués à tout âge (pas de source ouverte pour ajuster). Pas de barème femme.",
+      "src": "user"
+    },
+    {
+      "id": "pushups", "comp": "maitrise", "label": "Pompes (2 min)", "unit": "reps", "dir": "up",
+      "t": [0, 10, 20, 35, 50, 70], "range": [0, 300],
+      "conditions": "2 minutes maximum. Poitrine à un poing du sol, bras verrouillés en haut, corps gainé. Repos permis seulement bras tendus.",
+      "safety": "Échauffe poignets et épaules. Arrête si douleur.",
+      "adj": { "M": { "18-29": 1, "30-39": 1, "40-49": 1, "50+": 1 } },
+      "adjNote": "Seuils homme 18-29 appliqués à tout âge (pas de source ouverte pour ajuster). Pas de barème femme.",
+      "src": "user"
+    },
+    {
+      "id": "muscleups", "comp": "maitrise", "label": "Muscle-ups", "unit": "reps", "dir": "up",
+      "t": [0, 1, 2, 4, 7, 11], "range": [0, 60],
+      "conditions": "Stricts, à la barre : départ bras tendus, passage au-dessus sans élan des jambes, verrouillage en haut.",
+      "safety": "Échauffe épaules et coudes ; mouvement exigeant pour les épaules, arrête si douleur.",
+      "adj": { "M": { "18-29": 1, "30-39": 1, "40-49": 1, "50+": 1 } },
+      "adjNote": "Seuils homme 18-29 appliqués à tout âge (pas de source ouverte pour ajuster). Pas de barème femme.",
+      "src": "user"
+    },
+    {
+      "id": "vjump", "comp": "explo", "label": "Détente verticale", "unit": "cm", "dir": "up",
+      "t": [15, 25, 35, 45, 55, 65], "range": [1, 150],
+      "conditions": "Méthode du mur : marque bras tendu debout, puis saut avec contre-mouvement et élan des bras, sans pas d'élan. Meilleur de 3 essais, en cm.",
+      "safety": "Sol stable et non glissant, échauffement des chevilles et mollets.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 0.96, "40-49": 0.89, "50+": 0.83 },
+        "F": { "18-29": 0.85, "30-39": 0.85, "40-49": 0.81, "50+": 0.72 }
+      },
+      "src": "jump"
+    },
+    {
+      "id": "bjump", "comp": "explo", "label": "Saut en longueur sans élan", "unit": "m", "dir": "up",
+      "t": [1.2, 1.5, 1.8, 2.1, 2.4, 2.7], "range": [0.2, 4],
+      "conditions": "Départ et réception pieds joints, mesure au talon le plus proche de la ligne. Meilleur de 3 essais, en mètres.",
+      "safety": "Sol stable et non glissant, réception amortie, échauffement des chevilles.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 0.96, "40-49": 0.89, "50+": 0.83 },
+        "F": { "18-29": 0.84, "30-39": 0.83, "40-49": 0.79, "50+": 0.71 }
+      },
+      "src": "jump"
+    },
+    {
+      "id": "run100", "comp": "vitesse", "label": "100 m", "unit": "s", "dir": "down", "hand": 0.24,
+      "t": [17.5, 16, 14.5, 13.5, 12.5, 11.5], "range": [8, 60],
+      "conditions": "Piste ou ligne droite mesurée, départ debout ou accroupi, sans vent fort dans le dos. Chrono électronique ; chrono à la main : +0,24 s ajouté.",
+      "safety": "Échauffement de 10 à 15 min avec accélérations progressives. Pas de test si douleur aux ischios.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 1.04, "40-49": 1.12, "50+": 1.21 },
+        "F": { "18-29": 1.1, "30-39": 1.1, "40-49": 1.16, "50+": 1.29 }
+      },
+      "src": "sprint"
+    },
+    {
+      "id": "run400", "comp": "vitesse", "label": "400 m", "unit": "s", "dir": "down", "hand": 0.14,
+      "t": [90, 80, 70, 64, 58, 52], "range": [40, 300],
+      "conditions": "Un tour de piste (ou 400 m mesurés), départ debout. Chrono électronique ; chrono à la main : +0,14 s ajouté.",
+      "safety": "Échauffement de 10 à 15 min. Effort très intense : pas de test si malade ou blessé.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 1.04, "40-49": 1.12, "50+": 1.21 },
+        "F": { "18-29": 1.11, "30-39": 1.11, "40-49": 1.17, "50+": 1.3 }
+      },
+      "src": "sprint"
+    },
+    {
+      "id": "run5k", "comp": "endurance", "label": "5 km", "unit": "s", "dir": "down",
+      "t": [1980, 1800, 1620, 1440, 1260, 1080], "range": [600, 7200],
+      "conditions": "Parcours mesuré ou GPS, plutôt plat. Tapis accepté à 1 % de pente (signalé).",
+      "safety": "Hydrate-toi, évite la forte chaleur. Arrête si malaise.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 1.02, "40-49": 1.1, "50+": 1.19 },
+        "F": { "18-29": 1.09, "30-39": 1.11, "40-49": 1.2, "50+": 1.34 }
+      },
+      "src": "agegrade"
+    },
+    {
+      "id": "run10k", "comp": "endurance", "label": "10 km", "unit": "s", "dir": "down",
+      "t": [4320, 3900, 3480, 3000, 2640, 2280], "range": [1200, 14400],
+      "conditions": "Parcours mesuré ou GPS, plutôt plat. Tapis accepté à 1 % de pente (signalé).",
+      "safety": "Hydrate-toi, évite la forte chaleur. Arrête si malaise.",
+      "adj": {
+        "M": { "18-29": 1, "30-39": 1.01, "40-49": 1.08, "50+": 1.18 },
+        "F": { "18-29": 1.09, "30-39": 1.11, "40-49": 1.17, "50+": 1.31 }
+      },
+      "src": "agegrade"
+    }
+  ],
+  "sources": {
+    "user": "Seuils homme 18-29 ans fournis par toi (estimés).",
+    "opl": "Homme 18-29 : tes seuils. Autres profils : médiane du rapport charge / poids de corps en compétition (raw, SBD), par sexe et tranche d'âge, rapportée à celle des hommes 18-29. Données OpenPowerlifting (domaine public), openpowerlifting.org, export du 05/12/2026.",
+    "agegrade": "Homme 18-29 : tes seuils. Autres profils : rapport des standards par âge et sexe (âge du milieu de la tranche) aux standards homme 25 ans. Tables d'Alan Jones 2025 (CC0), github.com/AlanLyttonJones/Age-Grade-Tables.",
+    "sprint": "Homme 18-29 : tes seuils. Femmes : rapport des records du monde (100 m 10,49 / 9,58 ; 400 m 47,60 / 43,03). Âge : facteurs du 1 mile des tables d'Alan Jones (CC0), faute de table libre pour le sprint : approximation.",
+    "jump": "Homme 18-29 : tes seuils. Femmes : rapport des records du monde (hauteur 2,09 / 2,45 pour la détente, longueur 7,52 / 8,95 pour le saut sans élan). Âge : facteurs du 1 mile des tables d'Alan Jones (CC0), faute de table libre pour les sauts : approximation."
+  }
+}

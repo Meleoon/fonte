@@ -7,6 +7,7 @@ import { Sheet, dateFr } from '../ui.jsx';
 import { WorkoutDetail } from './History.jsx';
 import { Body } from './Body.jsx';
 import { Review } from './Review.jsx';
+import { Level } from './Level.jsx';
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
@@ -34,8 +35,8 @@ export function Progress({ onStart }) {
   return (
     <div class="page">
       <h2>Progrès</h2>
-      <Chips items={[['entr', 'Entraînement'], ['corps', 'Corps']]} value={view} onChange={setView} />
-      {view === 'corps' ? <Body /> : <>
+      <Chips items={[['entr', 'Entraînement'], ['corps', 'Corps'], ['niveau', 'Niveau']]} value={view} onChange={setView} />
+      {view === 'corps' ? <Body /> : view === 'niveau' ? <Level /> : <>
 
       <section class="card">
         <h3>Régularité</h3>
