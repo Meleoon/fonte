@@ -1,0 +1,130 @@
+/* Styles de l'appli : [data-theme] = style, [data-mode="jour"] = version claire. Sans attribut : Braise nuit (style.css).
+   Ordre important : Braise jour d'abord, puis chaque style (nuit puis jour, plus spécifique). Polices système seulement (hors ligne). */
+:root, [data-theme] { --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+[data-mode="jour"] { color-scheme: light; }
+
+/* Braise jour */
+[data-mode="jour"] {
+  --bg: #f3efe9; --surface: #fffdfa; --surface2: #ebe5dc; --line: #ddd4c8;
+  --text: #1f1b17; --muted: #7a7068; --accent: #e0531a; --accent-ink: #fff;
+  --ok: #1f9d5c; --warm: #c98a0c; --drop: #6f5cd6; --fail: #d8324a;
+}
+
+/* Taverne : vert profond et menthe, titres à empattements, rouge vif pour les alertes */
+[data-theme="taverne"] {
+  --bg: #062420; --surface: #0a2f2a; --surface2: #0f3a34; --line: #1f5249;
+  --text: #e9f2ee; --muted: #7fa79d; --accent: #8fd4c1; --accent-ink: #062420;
+  --ok: #5fd38a; --warm: #e8c27a; --drop: #c3b4ff; --fail: #ec3b4b;
+  --font-h: var(--serif); --h-ls: 0; --r: 4px; --rb: 4px;
+}
+[data-theme="taverne"][data-mode="jour"] {
+  --bg: #e7e0d6; --surface: #f3eee6; --surface2: #e0d8cc; --line: #c4bbae;
+  --text: #0d3a33; --muted: #5f7a73; --accent: #0e5c50; --accent-ink: #f3eee6;
+  --ok: #1b8a55; --warm: #b07a12; --drop: #6b55c9; --fail: #d42f3f;
+}
+[data-theme="taverne"] .set-row.head, [data-theme="taverne"] .tab span, [data-theme="taverne"] .tag, [data-theme="taverne"] .count { font-family: var(--mono); letter-spacing: .06em; }
+
+/* Lecteur : façon logiciel des années 2000, boutons en relief, chiffres d'écran LCD */
+[data-theme="lecteur"] {
+  --bg: #0d1320; --surface: #1b2436; --surface2: #263149; --line: #3a4763;
+  --text: #e4ebf7; --muted: #8b9ab4; --accent: #6fb1ff; --accent-ink: #06101f;
+  --ok: #5ad68f; --warm: #f0c24a; --drop: #b39cff; --fail: #ff6577;
+  --r: 8px; --rb: 7px;
+  --card-bg: linear-gradient(180deg, #273149, #1a2233);
+  --body-bg: linear-gradient(180deg, #172036, #0b1019);
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.4);
+  --shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+[data-theme="lecteur"][data-mode="jour"] {
+  --bg: #d7dee8; --surface: #f4f6f9; --surface2: #e3e8ef; --line: #9aa6b8;
+  --text: #18233a; --muted: #5a6780; --accent: #2c5fb0; --accent-ink: #fff;
+  --ok: #1d8f4f; --warm: #b67d0a; --drop: #6a54c8; --fail: #cc2f45;
+  --card-bg: linear-gradient(180deg, #fbfcfd, #dbe1ea);
+  --body-bg: linear-gradient(180deg, #c9d6e6, #eef2f6);
+  --shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(24,35,58,.18);
+}
+[data-theme="lecteur"] :is(.chrono, .rest-time, .streak b, .kp-val, .chart-val b) { font-family: var(--mono); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* Verre : noir profond, surfaces translucides floutées, boutons pilules blancs */
+[data-theme="verre"] {
+  --bg: #000; --surface: #0e0e0f; --surface2: #1a1a1c; --line: #262628;
+  --text: #f5f5f7; --muted: #8a8a8f; --accent: #f5f5f7; --accent-ink: #000;
+  --ok: #4ade80; --warm: #facc15; --drop: #a78bfa; --fail: #f87171;
+  --r: 22px; --rb: 99px;
+  --card-bg: rgba(255,255,255,.05);
+  --body-bg: radial-gradient(120% 60% at 50% -10%, #2b2b30, #000 60%);
+}
+[data-theme="verre"][data-mode="jour"] {
+  --bg: #ececef; --surface: #fff; --surface2: #e2e2e6; --line: #d2d2d8;
+  --text: #0b0b0c; --muted: #6e6e75; --accent: #0b0b0c; --accent-ink: #fff;
+  --ok: #16a34a; --warm: #ca8a04; --drop: #7c3aed; --fail: #dc2626;
+  --card-bg: rgba(255,255,255,.7);
+  --body-bg: radial-gradient(120% 60% at 50% -10%, #fff, #e4e4e8 60%);
+  --shadow: 0 8px 30px rgba(0,0,0,.06);
+}
+[data-theme="verre"] :is(.card, .wk-ex) { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+
+/* Console : tableau de bord sobre, vert néon qui brille */
+[data-theme="console"] {
+  --bg: #0a0b0b; --surface: #131515; --surface2: #1b1e1d; --line: #262a29;
+  --text: #e8ecea; --muted: #7d8784; --accent: #3ddc84; --accent-ink: #04140b;
+  --ok: #3ddc84; --warm: #f5a524; --drop: #9b8cff; --fail: #f2555a;
+  --card-bg: linear-gradient(180deg, #151817, #0f1110);
+  --btn-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+[data-theme="console"][data-mode="jour"] {
+  --bg: #f3f5f4; --surface: #fff; --surface2: #eaeeec; --line: #dbe1de;
+  --text: #101413; --muted: #66706c; --accent: #0f9d58; --accent-ink: #fff;
+  --ok: #0f9d58; --warm: #c27a00; --drop: #6a5ae0; --fail: #d93a3f;
+  --card-bg: #fff; --shadow: 0 1px 2px rgba(0,0,0,.05);
+  --btn-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+[data-theme="console"] .chart .line { filter: drop-shadow(0 0 4px var(--accent)); }
+
+/* Altitude : très arrondi, citron vert et bleu glacier */
+[data-theme="altitude"] {
+  --bg: #0e0f10; --surface: #1a1b1d; --surface2: #25272a; --line: #2c2e31;
+  --text: #eef0ec; --muted: #8d918c; --accent: #d6f07c; --accent-ink: #1a2105;
+  --ok: #8fd0c4; --warm: #f6b26b; --drop: #9fc4d8; --fail: #f2766b;
+  --r: 26px; --rb: 18px; --accent2: #9fc4d8;
+}
+[data-theme="altitude"][data-mode="jour"] {
+  --bg: #dde5e7; --surface: #f7f9f8; --surface2: #e8eeef; --line: #cfd8da;
+  --text: #15191a; --muted: #66716f; --accent: #5a7a12; --accent-ink: #f7fbe9;
+  --ok: #2f8f80; --warm: #c77a1e; --drop: #4f7f99; --fail: #cf4b3f; --accent2: #8fb3c4;
+}
+
+/* Points : noir et blanc, matrice de points, un seul rouge */
+[data-theme="points"] {
+  --bg: #000; --surface: #0f0f0f; --surface2: #1b1b1b; --line: #2b2b2b;
+  --text: #f2f2f2; --muted: #8c8c8c; --accent: #f2f2f2; --accent-ink: #000;
+  --ok: #bfbfbf; --warm: #e5322d; --drop: #8c8c8c; --fail: #e5322d;
+  --font: var(--mono); --h-tt: uppercase; --h-ls: .14em; --r: 20px; --rb: 99px;
+  --fill: radial-gradient(circle, var(--accent) 2.4px, transparent 3px) 0 0 / 7px 7px;
+}
+[data-theme="points"][data-mode="jour"] {
+  --bg: #d4d4d2; --surface: #f4f4f2; --surface2: #e6e6e3; --line: #c3c3c0;
+  --text: #111; --muted: #6b6b6b; --accent: #111; --accent-ink: #f4f4f2;
+  --ok: #3a3a3a; --warm: #e5322d; --drop: #8c8c8c; --fail: #e5322d;
+}
+[data-theme="points"] .cal-day.today { outline-color: var(--fail); }
+
+/* Pixel : guide de style rétro, bords épais, ombres franches, vert vif */
+[data-theme="pixel"] {
+  --bg: #0b0d0b; --surface: #121612; --surface2: #1b211b; --line: #2f3d2f;
+  --text: #e6f5e2; --muted: #7f9a7b; --accent: #39ff14; --accent-ink: #031003;
+  --ok: #39ff14; --warm: #ffc21a; --drop: #a08cff; --fail: #ff4b4b;
+  --font: var(--mono); --h-tt: uppercase; --h-ls: .02em; --r: 0; --rb: 0; --bw: 2px;
+  --shadow: 4px 4px 0 #1f3a1f; --btn-shadow: 3px 3px 0 #1f3a1f;
+  --body-bg: linear-gradient(color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px) 0 0 / 16px 16px, var(--bg);
+}
+[data-theme="pixel"][data-mode="jour"] {
+  --bg: #efe9dc; --surface: #f8f4ea; --surface2: #e9e2d2; --line: #1b1b1b;
+  --text: #1b1b1b; --muted: #6b665c; --accent: #2be02b; --accent-ink: #0b0b0b;
+  --ok: #2be02b; --warm: #e0a21b; --drop: #7a5cff; --fail: #e23b3b;
+  --shadow: 4px 4px 0 #1b1b1b; --btn-shadow: 3px 3px 0 #1b1b1b;
+}
+/* Vert vif illisible en texte sur fond crème : on garde l'encre pour le texte, le vert pour les aplats. */
+[data-theme="pixel"][data-mode="jour"] :is(.tab.on, .wk-ex-head h3, .chrono, .streak b, .chart-val b, .ex-badge, .tick, .rest-bar.over .rest-time) { color: var(--text); }
+[data-theme="pixel"] :is(.chip, .tag, .cal-day, .wk, .mbar-track, .mbar-track i, .set-type, .cell, .done-btn, input, select, textarea, .menu-item, .sheet, .toast, .rest-bar) { border-radius: 0; }

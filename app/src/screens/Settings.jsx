@@ -2,6 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { useSettings, kvSet, exportAll, importAll, DEFAULT_SETTINGS } from '../db.js';
 import { fmtKg, fmtSec } from '../calc.js';
 import { toast } from '../ui.jsx';
+import { Chips } from '../chart.jsx';
+import { THEMES, MODES, getLook, setLook, resolvedMode } from '../theme.js';
 
 const REST = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 
@@ -9,6 +11,8 @@ export function Settings() {
   const s = useSettings();
   const [persist, setPersist] = useState(null);
   useEffect(() => { navigator.storage?.persisted?.().then(setPersist); }, []);
+  const [look, setL] = useState(getLook);
+  const changeLook = l => { setLook(l); setL(l); };
   const set = (k, v) => kvSet('settings', { ...s, [k]: v });
 
   async function doExport() {
@@ -34,6 +38,19 @@ export function Settings() {
   return (
     <div class="page">
       <h2>Réglages</h2>
+      <section class="card">
+        <h3>Apparence</h3>
+        <Chips items={MODES} value={look.mode} onChange={mode => changeLook({ ...look, mode })} />
+        <div class="looks">
+          {THEMES.map(([id, name, hint]) => (
+            <button class={'look' + (look.theme === id ? ' on' : '')} data-theme={id} data-mode={resolvedMode(look.mode)} aria-pressed={look.theme === id} onClick={() => changeLook({ ...look, theme: id })}>
+              <b>{name}</b><small>{hint}</small>
+              <span class="look-card"><span /><i /><i /><i /></span>
+            </button>
+          ))}
+        </div>
+        <p class="muted small">Auto suit le réglage clair / sombre de l’iPhone. Choix propre à cet appareil.</p>
+      </section>
       <section class="card">
         <h3>Séance</h3>
         <label class="inline">Repos par défaut
