@@ -32,6 +32,6 @@ Ouvrir l'adresse GitHub Pages dans Safari → Partager → « Sur l'écran d'acc
    ✅ E : partage de routine par lien ou fichier, aperçu, validation stricte (`share.js`, testée par `share.test.js`).
    ✅ F : suivi physique (mensurations et courbes, photos par pose compressées et sans métadonnées, comparaison avant/après). Photos locales uniquement.
    ✅ G : bilans mensuel et annuel (comparés à la période précédente) + image 1080×1350 à partager.
-   ⏳ H : synchro (programmes préconçus abandonnés).
-3. ⏳ Synchro Cloudflare Workers + D1, écran « Accès Dashboard » (clé API), `docs/API.md`.
+   🔧 H : synchro Cloudflare Workers + D1 (`sync/`, testée), clés Dashboard, `docs/API.md` — reste le déploiement sur le compte Cloudflare.
+3. 🔧 Synchro : voir H ci-dessus.
 4. ⏳ Lecture depuis le Dashboard.

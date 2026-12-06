@@ -9,6 +9,7 @@ import { Settings } from './screens/Settings.jsx';
 import { Progress } from './screens/Progress.jsx';
 import { ImportSheet } from './screens/Share.jsx';
 import { codeFrom } from './share.js';
+import { autoSync } from './sync.js';
 
 const TABS = [['seance', 'Séance', 'barbell'], ['historique', 'Historique', 'clock'], ['progres', 'Progrès', 'chart'], ['exercices', 'Exercices', 'list'], ['reglages', 'Réglages', 'gear']];
 
@@ -21,6 +22,14 @@ export function App() {
   useEffect(() => { if (incoming) history.replaceState(null, '', location.pathname + location.search); }, []);
 
   useEffect(() => { kvGet('active', null).then(setActive); }, []);
+  // Synchro : au démarrage, au retour dans l'appli et toutes les 5 minutes (sans effet si elle n'est pas activée).
+  useEffect(() => {
+    autoSync();
+    const vis = () => document.visibilityState === 'visible' && autoSync();
+    document.addEventListener('visibilitychange', vis);
+    const t = setInterval(vis, 5 * 60000);
+    return () => { document.removeEventListener('visibilitychange', vis); clearInterval(t); };
+  }, []);
 
   // Chaque modification de la séance en cours est écrite tout de suite (rien ne se perd si l'appli est fermée).
   const update = w => { setActive(w); kvSet('active', w); };
@@ -29,7 +38,7 @@ export function App() {
     update(await makeWorkout(routine, await getSettings()));
     setTab('seance');
   };
-  const finished = async rec => { await db.kv.delete('active'); setActive(null); if (rec) setSummary(rec); };
+  const finished = async rec => { await db.kv.delete('active'); setActive(null); if (rec) { setSummary(rec); autoSync(); } };
 
   if (active === undefined) return null;
   return (

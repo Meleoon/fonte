@@ -12,6 +12,7 @@
 - Séance en cours : clé `active` de la table `kv`, réécrite à chaque modification. Séances finies : table `workouts`
   (séries `type` n/w/d/f, `kg`, `reps`, `sec`, `m`, `rpe`, `pr`).
 - Pendant la séance : pavé numérique maison (pas le clavier iOS). Pas de vibration sur iPhone ; repos = son + flash + Wake Lock.
+- Serveur de synchro : `sync/` (Worker + D1, une seule personne par serveur). Tests : `cd sync && npm test` (fausse D1 sur node:sqlite). Déploiement : `cd sync && npm run deploy` après `npx wrangler login`. Aucun secret à stocker : jetons et clés générés à l’exécution, seule leur empreinte est en base.
 - Tests : `cd app && npm test` ; aperçu : `.claude/launch.json` (« fonte », port 4173, version build avec service worker :
   recharger deux fois après un build pour voir la nouvelle version).
 - Le Dashboard (E:\Perso\Dashboard\dashboard-persoV7) lira les données par son `server.js` (format de `/api/hevy`) ; nouveaux

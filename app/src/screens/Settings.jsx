@@ -3,6 +3,8 @@ import { useSettings, kvSet, exportAll, importAll, DEFAULT_SETTINGS } from '../d
 import { fmtKg, fmtSec } from '../calc.js';
 import { toast } from '../ui.jsx';
 import { Chips } from '../chart.jsx';
+import { SyncCards } from './Sync.jsx';
+import { resendAll, autoSync } from '../sync.js';
 import { THEMES, MODES, getLook, setLook, resolvedMode } from '../theme.js';
 
 const REST = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
@@ -31,7 +33,7 @@ export function Settings() {
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    try { toast(`${await importAll(JSON.parse(await f.text()))} élément(s) importé(s).`); }
+    try { toast(`${await importAll(JSON.parse(await f.text()))} élément(s) importé(s).`); await resendAll(); autoSync(); }
     catch (err) { toast('Import impossible : ' + err.message); }
   }
 
@@ -70,6 +72,7 @@ export function Settings() {
           }} />
         </label>
       </section>
+      <SyncCards />
       <section class="card">
         <h3>Mes données</h3>
         <p class="muted small">Tout est enregistré sur ce téléphone, même sans réseau.
