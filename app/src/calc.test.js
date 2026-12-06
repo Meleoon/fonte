@@ -27,3 +27,18 @@ test('records et stats', () => {
   assert.deepEqual(newRecords({ type: 'n', kg: 90, reps: 12, done: true }, b, 'kg'), ['1rm', 'vol']);
   assert.deepEqual(workoutStats(w), { volume: 500, sets: 1, duration: 60000 });
 });
+
+import { exerciseSeries, recordsOf, compareWorkouts } from './calc.js';
+test('séries, records datés, comparaison', () => {
+  const w = (t, sets) => ({ id: 'w' + t, start: t, exercises: [{ exId: 'a', name: 'A', sets: sets.map(([kg, reps]) => ({ type: 'n', kg, reps, done: true })) }] });
+  const ws = [w(3, [[100, 5]]), w(1, [[90, 5], [90, 6]]), w(2, [[100, 3]])];
+  const s = exerciseSeries(ws, 'a');
+  assert.deepEqual(s.map(p => p.t), [1, 2, 3]);
+  assert.equal(s[0].vol, 990);
+  const r = recordsOf(s, ['kg', 'vol']);
+  assert.deepEqual([r.kg.t, r.kg.v], [2, 100]); // 100 kg atteint d'abord le jour 2
+  assert.deepEqual([r.vol.t, r.vol.v], [1, 990]);
+  const c = compareWorkouts(ws[0], ws[1]);
+  assert.equal(c.length, 1);
+  assert.deepEqual([c[0].a.kg, c[0].b.kg], [100, 90]);
+});

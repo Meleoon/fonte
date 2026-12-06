@@ -158,3 +158,26 @@ fieldset { border: 0; padding: 0; margin: 10px 0; } legend { color: var(--muted)
 .toast { background: var(--surface2); border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.5); max-width: 90%; animation: up .2s; }
 
 @media (min-width: 420px) { .set-row { grid-template-columns: 44px 84px repeat(var(--cols), 1fr) 54px; } }
+
+/* Graphiques */
+.chart svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.chart-val { display: flex; align-items: baseline; gap: 8px; } .chart-val b { font-size: 1.4rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 10px; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .pt { fill: var(--bg); stroke: var(--accent); stroke-width: 2; } .chart .pt.on { fill: var(--accent); }
+.chips.seg { flex-wrap: nowrap; overflow-x: auto; }
+.chips.seg .chip { white-space: nowrap; min-height: 36px; }
+.rec-date { display: block; font-size: .7rem; opacity: .8; }
+
+/* Comparaison */
+.cmp-head, .cmp-row { display: grid; grid-template-columns: 1.1fr 1fr 1.3fr; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.cmp-head { color: var(--muted); font-size: .85rem; }
+.cmp-row { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .92rem; } .cmp-row > span:first-child { color: var(--muted); }
+.delta { font-size: .78rem; font-weight: 700; margin-left: 4px; } .delta.up { color: var(--ok); } .delta.down { color: var(--fail); }
+.link-h3 { background: none; border: 0; padding: 0; font-size: 1.05rem; font-weight: 700; text-align: left; color: var(--text); text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
+
+/* Bannière de record */
+.pr-banner { position: fixed; top: calc(var(--safe-t) + 10px); left: 10px; right: 10px; z-index: 55; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 0; border-radius: 18px; text-align: left; color: #1f1500; background: linear-gradient(135deg, #ffd166, #ff9f1c); box-shadow: 0 12px 40px rgba(255,159,28,.45); animation: pop .45s cubic-bezier(.2,1.4,.4,1); }
+.pr-banner > span { display: flex; flex-direction: column; } .pr-banner b { font-size: 1.15rem; } .pr-banner small { opacity: .8; }
+@keyframes pop { from { transform: translateY(-30px) scale(.9); opacity: 0; } }

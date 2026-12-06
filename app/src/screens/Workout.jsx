@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { finishedWorkouts, save, uid, useExercises, useSettings } from '../db.js';
 import { bests, newRecords, plates, warmup, fmtKg, fmtSec, fmtDur, workoutStats } from '../calc.js';
-import { Icon, Menu, Sheet, toast, useNow, beep, unlockAudio } from '../ui.jsx';
+import { Icon, Menu, Sheet, toast, useNow, beep, chime, unlockAudio } from '../ui.jsx';
 import { ExercisePicker } from './Exercises.jsx';
 
 const TYPE_LABEL = { w: 'É', d: 'D', f: 'X' };
@@ -111,6 +111,7 @@ export function Workout({ w, update, onFinished }) {
   const [picker, setPicker] = useState(false);
   const [platesKg, setPlatesKg] = useState(null);
   const [flash, setFlash] = useState(false);
+  const [prBanner, setPrBanner] = useState(null);
 
   useEffect(() => { finishedWorkouts().then(setWs); }, []);
 
@@ -152,7 +153,12 @@ export function Workout({ w, update, onFinished }) {
     const group = c.exercises.filter(e => ex.ss && e.ss === ex.ss);
     if (ex.rest > 0 && (!group.length || group.at(-1) === ex)) Object.assign(c, { restEnd: Date.now() + ex.rest * 1000, restTotal: ex.rest, restRang: false });
     update(c);
-    if (s.pr.length) toast('🏆 Nouveau record : ' + s.pr.map(p => PR_NAME[p]).join(', '));
+    if (s.pr.length) {
+      chime();
+      const shown = type === 'kg' ? `${fmtKg(s.kg)} kg × ${s.reps}` : type === 'pdc' || type === 'assist' ? `${s.reps} reps` : fmtSec(s.sec);
+      setPrBanner({ name: byId[ex.exId]?.name, shown, what: s.pr.map(p => PR_NAME[p]).join(' · '), at: Date.now() });
+      setTimeout(() => setPrBanner(b => (b && Date.now() - b.at >= 3900 ? null : b)), 4000);
+    }
   }
 
   function next() {
@@ -296,6 +302,12 @@ export function Workout({ w, update, onFinished }) {
           ]} />
         );
       })()}
+      {prBanner && (
+        <button class="pr-banner" onClick={() => setPrBanner(null)} role="status">
+          <Icon n="trophy" size={34} />
+          <span><b>Nouveau record !</b><span>{prBanner.name} · {prBanner.shown}</span><small>{prBanner.what}</small></span>
+        </button>
+      )}
       {picker && <ExercisePicker onPick={addExercises} onClose={() => setPicker(false)} />}
       {platesKg != null && <PlatesSheet kg={platesKg} settings={settings} onClose={() => setPlatesKg(null)} />}
     </div>

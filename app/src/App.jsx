@@ -30,7 +30,7 @@ export function App() {
     <>
       <main class={'main' + (active && tab === 'seance' ? ' in-workout' : '')}>
         {tab === 'seance' && (active ? <Workout w={active} update={update} onFinished={finished} /> : <Routines onStart={start} />)}
-        {tab === 'historique' && <History />}
+        {tab === 'historique' && <History onStart={start} />}
         {tab === 'exercices' && <div class="page"><h2>Exercices</h2><ExerciseList /></div>}
         {tab === 'reglages' && <Settings />}
       </main>

@@ -74,3 +74,41 @@ export function fmtDur(ms) {
   return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
 export const fmtSec = t => (t == null || t === '' ? '' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+
+// Une valeur par séance pour un exercice, dans l'ordre chronologique (pour les graphiques).
+export function exerciseSeries(workouts, exId) {
+  const out = [];
+  for (const w of workouts) {
+    const sets = w.exercises.filter(e => e.exId === exId).flatMap(e => e.sets).filter(s => s.done && s.type !== 'w');
+    if (!sets.length) continue;
+    const p = { t: w.start, id: w.id, kg: 0, e1rm: 0, vol: 0, reps: 0, sec: 0, km: 0, sets: sets.length };
+    for (const s of sets) {
+      p.kg = Math.max(p.kg, s.kg || 0);
+      p.e1rm = Math.max(p.e1rm, e1rm(s.kg, s.reps));
+      p.vol += setVolume(s);
+      p.reps = Math.max(p.reps, s.reps || 0);
+      p.sec = Math.max(p.sec, s.sec || 0);
+      p.km = Math.max(p.km, (s.m || 0) / 1000);
+    }
+    p.e1rm = Math.round(p.e1rm * 10) / 10;
+    out.push(p);
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+// Record actuel par type, avec la date où il a été établi (première séance qui l'atteint).
+export function recordsOf(series, keys) {
+  const r = {};
+  for (const k of keys) for (const p of series) if (p[k] > 0 && (!r[k] || p[k] > r[k].v)) r[k] = { v: p[k], t: p.t, id: p.id };
+  return r;
+}
+
+// Comparaison de deux séances, exercice par exercice (a = la plus récente).
+export function compareWorkouts(a, b) {
+  const ids = [...new Set([...a.exercises, ...b.exercises].map(e => e.exId))];
+  return ids.map(exId => {
+    const [pa] = exerciseSeries([a], exId), [pb] = exerciseSeries([b], exId);
+    const name = [...a.exercises, ...b.exercises].find(e => e.exId === exId).name;
+    return { exId, name, a: pa || null, b: pb || null };
+  });
+}

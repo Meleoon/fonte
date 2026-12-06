@@ -70,18 +70,26 @@ let ctx;
 export function unlockAudio() {
   try { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch { /* pas de son */ }
 }
-export function beep() {
-  navigator.vibrate?.([200, 100, 200]); // ignoré sur iPhone, utile ailleurs
+const tones = freqs => {
   if (!ctx) return;
-  [0, 0.25, 0.5].forEach((t, i) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.value = i === 2 ? 1320 : 880;
+  freqs.forEach((f, i) => {
+    const t = i * 0.25, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
     g.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + t + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.18);
     o.connect(g).connect(ctx.destination);
     o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.2);
   });
+};
+export function beep() {
+  navigator.vibrate?.([200, 100, 200]); // ignoré sur iPhone, utile ailleurs
+  tones([880, 880, 1320]);
+}
+// Petit arpège montant, distinct du bip de fin de repos.
+export function chime() {
+  navigator.vibrate?.([80, 60, 80, 60, 160]);
+  tones([784, 988, 1175, 1568]);
 }
 
 export const dateFr = ts => new Date(ts).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });

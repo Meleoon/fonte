@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
 import { MUSCLES, EQUIPMENT, TYPES, search, LIBRARY } from '../exercises.js';
 import { useExercises, useLive, finishedWorkouts, save, remove, uid } from '../db.js';
-import { bests, fmtKg, fmtSec } from '../calc.js';
+import { exerciseSeries, recordsOf, fmtKg, fmtSec } from '../calc.js';
+import { LineChart, Chips, PERIODS, sinceOf } from '../chart.jsx';
 import { Sheet, Icon, toast, dateFr } from '../ui.jsx';
 
 const GROUPS = [...new Set(Object.values(MUSCLES).map(m => m.group))];
@@ -64,20 +65,38 @@ export function ExerciseList({ pick, onCancel }) {
   );
 }
 
-function ExerciseDetail({ ex, onClose, onEdit }) {
+const METRICS = {
+  kg: [['e1rm', '1RM estimé', 'kg'], ['kg', 'Charge max', 'kg'], ['vol', 'Volume', 'kg'], ['reps', 'Reps max', '']],
+  pdc: [['reps', 'Reps max', ''], ['vol', 'Volume (lest)', 'kg']],
+  assist: [['reps', 'Reps max', '']],
+  duree: [['sec', 'Durée max', '']],
+  cardio: [['sec', 'Durée', ''], ['km', 'Distance', 'km']]
+};
+
+export function ExerciseDetail({ ex, onClose, onEdit }) {
   const ws = useLive(finishedWorkouts, [], []);
-  const b = bests(ws, ex.id);
+  const metrics = METRICS[ex.type] || METRICS.kg;
+  const [metric, setMetric] = useState(metrics[0][0]), [period, setPeriod] = useState('3m');
+  const series = exerciseSeries(ws, ex.id);
+  const fmt = k => v => (k === 'sec' ? fmtSec(v) : fmtKg(v));
+  const m = metrics.find(x => x[0] === metric) || metrics[0];
+  const since = sinceOf(period);
+  const recs = recordsOf(series, metrics.map(x => x[0]));
   const hist = ws.filter(w => w.exercises.some(e => e.exId === ex.id)).slice(0, 8);
   return (
     <Sheet title={ex.name} onClose={onClose} full>
       <p class="muted">{MUSCLES[ex.muscle]?.label}{ex.secondary?.length ? ' · aussi : ' + ex.secondary.map(m => MUSCLES[m]?.label).join(', ') : ''}</p>
       <p class="muted">{EQUIPMENT[ex.equipment]} · {TYPES[ex.type]}</p>
       {ex.desc && <p>{ex.desc}</p>}
+      <h3>Progression</h3>
+      {metrics.length > 1 && <Chips items={metrics.map(([k, l]) => [k, l])} value={m[0]} onChange={setMetric} />}
+      <LineChart points={series.filter(p => p.t >= since && p[m[0]] > 0).map(p => ({ t: p.t, v: p[m[0]] }))} fmt={fmt(m[0])} unit={m[2]} />
+      <Chips items={PERIODS.map(([k, l]) => [k, l])} value={period} onChange={setPeriod} />
       <h3>Records</h3>
       <div class="stats">
-        {ex.type === 'kg' && <><div><b>{fmtKg(b.kg) || '–'}</b><small>kg max</small></div><div><b>{fmtKg(Math.round(b.e1rm)) || '–'}</b><small>1RM estimé</small></div><div><b>{fmtKg(b.vol) || '–'}</b><small>meilleure série (kg)</small></div></>}
-        {(ex.type === 'pdc' || ex.type === 'assist') && <div><b>{b.reps || '–'}</b><small>reps max</small></div>}
-        {(ex.type === 'duree' || ex.type === 'cardio') && <div><b>{fmtSec(b.sec) || '–'}</b><small>durée max</small></div>}
+        {metrics.map(([k, label, unit]) => (
+          <div><b>{recs[k] ? fmt(k)(recs[k].v) : '–'}</b><small>{label}{unit && recs[k] ? ' (' + unit + ')' : ''}</small>{recs[k] && <small class="rec-date">{dateFr(recs[k].t)}</small>}</div>
+        ))}
       </div>
       <h3>Dernières séances</h3>
       {!hist.length && <p class="muted">Pas encore fait.</p>}
@@ -87,7 +106,7 @@ function ExerciseDetail({ ex, onClose, onEdit }) {
           <span>{w.exercises.filter(e => e.exId === ex.id).flatMap(e => e.sets).filter(s => s.type !== 'w').map(s => s.sec ? fmtSec(s.sec) : `${fmtKg(s.kg) || 0}×${s.reps}`).join(' · ')}</span>
         </div>
       ))}
-      {ex.custom && <button class="btn ghost wide" onClick={onEdit}>Modifier l’exercice</button>}
+      {ex.custom && onEdit && <button class="btn ghost wide" onClick={onEdit}>Modifier l’exercice</button>}
     </Sheet>
   );
 }
