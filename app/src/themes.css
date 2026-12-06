@@ -128,3 +128,29 @@
 /* Vert vif illisible en texte sur fond crème : on garde l'encre pour le texte, le vert pour les aplats. */
 [data-theme="pixel"][data-mode="jour"] :is(.tab.on, .wk-ex-head h3, .chrono, .streak b, .chart-val b, .ex-badge, .tick, .rest-bar.over .rest-time) { color: var(--text); }
 [data-theme="pixel"] :is(.chip, .tag, .cal-day, .wk, .mbar-track, .mbar-track i, .set-type, .cell, .done-btn, input, select, textarea, .menu-item, .sheet, .toast, .rest-bar) { border-radius: 0; }
+
+/* Kiwi : DA du Hub perso (noir profond, vert kiwi, cartes arrondies, libellés en mono espacé) */
+[data-theme="kiwi"] {
+  --bg: #0a0a0a; --surface: #141414; --surface2: #1a1a1a; --line: #242424;
+  --text: #f0f0f0; --muted: #8c8c8c; --accent: #89e900; --accent-ink: #0a0a0a;
+  --ok: #00b000; --warm: #f2c14e; --drop: #8fb7ff; --fail: #ff5a4e; --accent2: #008400;
+  --h-ls: -.02em; --r: 22px; --rb: 12px;
+  --fill: linear-gradient(90deg, #00b000, #89e900);
+  --shadow: 0 10px 30px rgba(0,0,0,.35);
+  --btn-shadow: 0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
+  --body-bg: radial-gradient(70% 45% at 100% 0%, rgba(137,233,0,.07), transparent 70%), #0a0a0a;
+}
+[data-theme="kiwi"][data-mode="jour"] {
+  --bg: #f4f5f0; --surface: #fff; --surface2: #eef0e8; --line: #dce0d4;
+  --text: #0f120c; --muted: #6b7065; --accent: #89e900; --accent-ink: #0a0a0a;
+  --ok: #00a000; --warm: #c9920e; --drop: #3f6fd8; --fail: #e5463b; --accent2: #b9e86a;
+  --shadow: 0 6px 20px rgba(15,18,12,.06); --btn-shadow: 0 6px 16px rgba(137,233,0,.35);
+  --body-bg: radial-gradient(70% 45% at 100% 0%, rgba(137,233,0,.14), transparent 70%), #f4f5f0;
+}
+[data-theme="kiwi"] h2 { text-transform: uppercase; font-weight: 800; }
+[data-theme="kiwi"] .card > h3, [data-theme="kiwi"] :is(.set-row.head, .count, .month, .tag, .cal-dow) { font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 500; color: var(--muted); }
+[data-theme="kiwi"] .btn.ghost { background: transparent; border: 1px solid var(--line); box-shadow: none; }
+[data-theme="kiwi"] .chip.on { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border-color: var(--accent); }
+[data-theme="kiwi"] :is(input, select, textarea):focus { outline: 1px solid var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
+/* Vert kiwi illisible en texte sur fond clair : vert foncé pour le texte, kiwi pour les aplats. */
+[data-theme="kiwi"][data-mode="jour"] :is(.tab.on, .wk-ex-head h3, .chrono, .streak b, .chart-val b, .ex-badge, .tick, .rest-bar.over .rest-time, .chip.on) { color: #3f8a00; }

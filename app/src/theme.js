@@ -1,6 +1,7 @@
 // Apparence : préférence de cet appareil seulement (localStorage, lu avant le premier affichage → pas de flash).
 export const THEMES = [
   ['braise', 'Braise', 'Graphite et orange, le style d’origine'],
+  ['kiwi', 'Kiwi', 'Noir profond, vert kiwi, cartes arrondies'],
   ['taverne', 'Taverne', 'Vert profond, menthe, titres à empattements'],
   ['lecteur', 'Lecteur', 'Relief et écran LCD des années 2000'],
   ['verre', 'Verre', 'Noir profond et surfaces translucides'],
