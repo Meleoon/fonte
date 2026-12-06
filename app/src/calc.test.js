@@ -84,3 +84,29 @@ test('suivi physique : saisie, courbes, réduction des photos', async () => {
   assert.deepEqual(fitSize(3024, 4032, 1600), { w: 1200, h: 1600 });
   assert.deepEqual(fitSize(800, 600, 1600), { w: 800, h: 600 });
 });
+
+test('bilans mensuel et annuel', async () => {
+  const { review, periodRange } = await import('./calc.js');
+  const at = (m, d) => new Date(2026, m, d, 18).getTime();
+  const set = (kg, reps, pr = []) => ({ type: 'n', done: true, kg, reps, pr });
+  const W = (t, exs) => ({ start: t, end: t + 3600e3, pausedMs: 0, exercises: exs });
+  const ws = [
+    W(at(10, 2), [{ exId: 'a', sets: [set(100, 5, ['kg']), set(100, 5), { type: 'w', done: true, kg: 50, reps: 10 }] }]),
+    W(at(10, 2) + 7200e3, [{ exId: 'b', sets: [set(20, 10)] }]),
+    W(at(10, 30), [{ exId: 'a', sets: [set(105, 3, ['kg', '1rm'])] }]),
+    W(at(9, 15), [{ exId: 'b', sets: [set(20, 10)] }])
+  ];
+  const lib = { a: { name: 'Squat', muscle: 'quadriceps', secondary: ['fessiers'] }, b: { name: 'Curl', muscle: 'biceps', secondary: [] } };
+  const r = review(ws, 'mois', at(10, 15), id => lib[id]);
+  assert.equal(r.count, 3);
+  assert.equal(r.activeDays, 2);
+  assert.equal(r.prs, 2);
+  assert.deepEqual(r.topEx.map(e => [e.name, e.sets]), [['Squat', 3], ['Curl', 1]]);
+  assert.deepEqual(r.muscles[0], ['quadriceps', 3]);
+  assert.equal(r.buckets.length, 6); // novembre 2026 : du dimanche 1er au lundi 30 → 6 semaines
+  assert.equal(r.buckets.reduce((a, b) => a + b), 3);
+  assert.equal(r.buckets[0], 0); assert.equal(r.buckets[1], 2); assert.equal(r.buckets[5], 1);
+  const y = review(ws, 'annee', at(10, 15), id => lib[id]);
+  assert.equal(y.count, 4); assert.equal(y.buckets[9], 1); assert.equal(y.buckets[10], 3);
+  assert.deepEqual(periodRange('mois', at(11, 31)), [new Date(2026, 11, 1).getTime(), new Date(2027, 0, 1).getTime()]);
+});

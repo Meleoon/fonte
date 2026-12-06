@@ -31,6 +31,7 @@ Ouvrir l'adresse GitHub Pages dans Safari → Partager → « Sur l'écran d'acc
    ✅ Apparence : 8 styles en jour et nuit.
    ✅ E : partage de routine par lien ou fichier, aperçu, validation stricte (`share.js`, testée par `share.test.js`).
    ✅ F : suivi physique (mensurations et courbes, photos par pose compressées et sans métadonnées, comparaison avant/après). Photos locales uniquement.
-   ⏳ G, H : bilans, puis synchro (programmes préconçus abandonnés).
+   ✅ G : bilans mensuel et annuel (comparés à la période précédente) + image 1080×1350 à partager.
+   ⏳ H : synchro (programmes préconçus abandonnés).
 3. ⏳ Synchro Cloudflare Workers + D1, écran « Accès Dashboard » (clé API), `docs/API.md`.
 4. ⏳ Lecture depuis le Dashboard.

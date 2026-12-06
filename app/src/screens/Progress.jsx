@@ -6,6 +6,7 @@ import { Chips, PERIODS, sinceOf } from '../chart.jsx';
 import { Sheet, dateFr } from '../ui.jsx';
 import { WorkoutDetail } from './History.jsx';
 import { Body } from './Body.jsx';
+import { Review } from './Review.jsx';
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
@@ -80,6 +81,7 @@ export function Progress({ onStart }) {
         {muscles.length > 0 && <p class="muted small">Muscle principal = 1 série, muscle secondaire = ½ série. Échauffements exclus.</p>}
       </section>
 
+      <Review ws={ws} byId={byId} />
       <MonthCalendar ws={ws} onDay={openDay} />
       <YearMap ws={ws} />
 

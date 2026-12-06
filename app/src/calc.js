@@ -179,3 +179,36 @@ export const measureSeries = (entries, k) => entries
   .filter(e => !e.deleted && typeof e.values?.[k] === 'number').map(e => ({ t: e.date, v: e.values[k] })).sort((a, b) => a.t - b.t);
 // Dimensions réduites pour qu'aucun côté ne dépasse max (jamais agrandi).
 export const fitSize = (w, h, max) => { const s = Math.min(1, max / Math.max(w, h)); return { w: Math.round(w * s), h: Math.round(h * s) }; };
+
+// Bilan d'une période [from, to[ : chiffres clés, records, exercices et muscles les plus travaillés, répartition (semaines du mois ou mois de l'année).
+export function periodRange(kind, t) {
+  const d = new Date(t);
+  return kind === 'annee'
+    ? [new Date(d.getFullYear(), 0, 1).getTime(), new Date(d.getFullYear() + 1, 0, 1).getTime()]
+    : [new Date(d.getFullYear(), d.getMonth(), 1).getTime(), new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime()];
+}
+export function review(workouts, kind, t, muscleOf) {
+  const [from, to] = periodRange(kind, t);
+  const ws = workouts.filter(w => w.start >= from && w.start < to);
+  const st = globalStats(ws, muscleOf, (to - from) / 864e5);
+  const ex = {};
+  let prs = 0;
+  for (const w of ws) for (const e of w.exercises) {
+    const done = e.sets.filter(s => s.done && s.type !== 'w');
+    prs += done.filter(s => s.pr?.length).length;
+    if (done.length) (ex[e.exId] ||= { exId: e.exId, name: muscleOf(e.exId)?.name || e.name || '?', sets: 0 }).sets += done.length;
+  }
+  // Mois : 1 case par semaine commencée dans le mois (1 à 5 ou 6) ; année : 12 mois.
+  const buckets = kind === 'annee' ? Array(12).fill(0) : Array(Math.ceil((new Date(to - 1).getDate() + (new Date(from).getDay() + 6) % 7) / 7)).fill(0);
+  for (const w of ws) {
+    const d = new Date(w.start);
+    buckets[kind === 'annee' ? d.getMonth() : Math.floor((d.getDate() - 1 + (new Date(from).getDay() + 6) % 7) / 7)]++;
+  }
+  return {
+    from, to, count: ws.length, duration: st.duration, volume: st.volume, sets: st.sets, prs,
+    activeDays: new Set(ws.map(w => dayKey(w.start))).size,
+    topEx: Object.values(ex).sort((a, b) => b.sets - a.sets).slice(0, 3),
+    muscles: Object.entries(st.byMuscle).sort((a, b) => b[1] - a[1]).slice(0, 5),
+    buckets
+  };
+}
