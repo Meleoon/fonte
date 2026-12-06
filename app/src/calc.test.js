@@ -67,3 +67,9 @@ test('stats globales et séries par muscle', () => {
   const s = globalStats([w, w], () => ({ muscle: 'pecs', secondary: ['triceps'] }), 14);
   assert.deepEqual([s.count, s.volume, s.sets, s.perWeek, s.byMuscle.pecs, s.byMuscle.triceps, s.avgDuration], [2, 200, 2, 1, 2, 1, 3600e3]);
 });
+
+import { safeUrl } from './calc.js';
+test('liens vidéo : seuls http(s) passent', () => {
+  assert.equal(safeUrl(' https://youtu.be/abc '), 'https://youtu.be/abc');
+  for (const bad of ['javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'data:text/html,x', 'youtube.com/x', '', null]) assert.equal(safeUrl(bad), null, String(bad));
+});

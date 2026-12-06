@@ -1,9 +1,11 @@
 import { useState } from 'preact/hooks';
 import { MUSCLES, EQUIPMENT, TYPES, search, LIBRARY } from '../exercises.js';
-import { useExercises, useLive, finishedWorkouts, save, remove, uid } from '../db.js';
-import { exerciseSeries, recordsOf, fmtKg, fmtSec } from '../calc.js';
+import { db, useExercises, useLive, finishedWorkouts, save, remove, uid } from '../db.js';
+import { exerciseSeries, recordsOf, safeUrl, fmtKg, fmtSec } from '../calc.js';
 import { LineChart, Chips, PERIODS, sinceOf } from '../chart.jsx';
 import { Sheet, Icon, toast, dateFr } from '../ui.jsx';
+import { MuscleMap } from '../muscles.jsx';
+
 
 const GROUPS = [...new Set(Object.values(MUSCLES).map(m => m.group))];
 
@@ -73,8 +75,17 @@ const METRICS = {
   cardio: [['sec', 'Durée', ''], ['km', 'Distance', 'km']]
 };
 
-export function ExerciseDetail({ ex, onClose, onEdit }) {
+export function ExerciseDetail({ ex: ex0, onClose, onEdit }) {
   const ws = useLive(finishedWorkouts, [], []);
+  const ex = useExercises().find(e => e.id === ex0.id) || ex0; // version à jour (lien vidéo modifié)
+  const setVideo = async () => {
+    const v = prompt('Lien vers ta vidéo (YouTube, Drive, iCloud…). Laisse vide pour supprimer.', ex.video || '');
+    if (v === null) return;
+    const url = v.trim() ? safeUrl(v) : '';
+    if (url === null) return toast('Lien invalide : il doit commencer par https://');
+    const own = await db.exercises.get(ex.id);
+    await save('exercises', { ...(own || { id: ex.id }), video: url });
+  };
   const metrics = METRICS[ex.type] || METRICS.kg;
   const [metric, setMetric] = useState(metrics[0][0]), [period, setPeriod] = useState('3m');
   const series = exerciseSeries(ws, ex.id);
@@ -87,7 +98,12 @@ export function ExerciseDetail({ ex, onClose, onEdit }) {
     <Sheet title={ex.name} onClose={onClose} full>
       <p class="muted">{MUSCLES[ex.muscle]?.label}{ex.secondary?.length ? ' · aussi : ' + ex.secondary.map(m => MUSCLES[m]?.label).join(', ') : ''}</p>
       <p class="muted">{EQUIPMENT[ex.equipment]} · {TYPES[ex.type]}</p>
+      <MuscleMap muscle={ex.muscle} secondary={ex.secondary || []} />
       {ex.desc && <p>{ex.desc}</p>}
+      <div class="video-row">
+        {ex.video && safeUrl(ex.video) && <a class="btn small" href={safeUrl(ex.video)} target="_blank" rel="noopener noreferrer"><Icon n="play" size={18} /> Ma vidéo</a>}
+        <button class="btn ghost small" onClick={setVideo}>{ex.video ? 'Modifier le lien vidéo' : 'Ajouter mon lien vidéo'}</button>
+      </div>
       <h3>Progression</h3>
       {metrics.length > 1 && <Chips items={metrics.map(([k, l]) => [k, l])} value={m[0]} onChange={setMetric} />}
       <LineChart points={series.filter(p => p.t >= since && p[m[0]] > 0).map(p => ({ t: p.t, v: p[m[0]] }))} fmt={fmt(m[0])} unit={m[2]} />
@@ -116,7 +132,9 @@ function ExerciseForm({ ex, onClose }) {
   const set = (k, v) => setF({ ...f, [k]: v });
   const ok = async () => {
     if (!f.name.trim()) return toast('Donne un nom à l’exercice.');
-    await save('exercises', { ...f, id: f.id || uid(), name: f.name.trim(), custom: true });
+    const video = f.video?.trim() ? safeUrl(f.video) : '';
+    if (video === null) return toast('Lien vidéo invalide : il doit commencer par https://');
+    await save('exercises', { ...f, id: f.id || uid(), name: f.name.trim(), video, custom: true });
     onClose();
   };
   return (
@@ -132,6 +150,7 @@ function ExerciseForm({ ex, onClose }) {
       <label>Équipement<select value={f.equipment} onChange={e => set('equipment', e.target.value)}>{Object.entries(EQUIPMENT).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
       <label>Type<select value={f.type} onChange={e => set('type', e.target.value)}>{Object.entries(TYPES).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
       <label>Description<textarea rows="3" value={f.desc} onInput={e => set('desc', e.target.value)} /></label>
+      <label>Lien vers ma vidéo (facultatif)<input type="url" inputmode="url" placeholder="https://" value={f.video || ''} onInput={e => set('video', e.target.value)} /></label>
       <button class="btn wide" onClick={ok}>Enregistrer</button>
       {ex.id && !LIBRARY.some(l => l.id === ex.id) && <button class="btn ghost danger wide" onClick={async () => { if (confirm('Supprimer cet exercice ? Les séances passées le gardent.')) { await remove('exercises', ex); onClose(); } }}>Supprimer</button>}
     </Sheet>

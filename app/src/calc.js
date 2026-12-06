@@ -154,3 +154,6 @@ export function globalStats(workouts, muscleOf, days) {
   s.perWeek = s.count / Math.max(1, days / 7);
   return s;
 }
+
+// Seuls les liens web sont acceptés (jamais « javascript: », « data: » ou autre schéma).
+export const safeUrl = s => { try { const u = new URL(String(s).trim()); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; } };

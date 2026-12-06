@@ -5,7 +5,7 @@
 - Inspiré de Hevy pour les fonctions seulement : aucun texte, image, nom ou donnée copiés de Hevy.
 - JAMAIS de clé, secret ou donnée perso dans le dépôt (secrets Cloudflare : `wrangler secret`, GitHub Secrets).
 - Chaque enregistrement synchronisable a `id` (UUID créé sur le téléphone), `updatedAt` (ms) et `deleted` (suppression douce) :
-  ne jamais supprimer pour de vrai ni réutiliser un id. Les `id` de `app/src/exercises.js` sont stables (historique, API, Dashboard).
+  ne jamais supprimer pour de vrai ni réutiliser un id. Les `id` de `app/src/exercises.js` et `exercises-more.js` sont stables (testés par `exercises.test.js`) (historique, API, Dashboard).
 - Séance en cours : clé `active` de la table `kv`, réécrite à chaque modification. Séances finies : table `workouts`
   (séries `type` n/w/d/f, `kg`, `reps`, `sec`, `m`, `rpe`, `pr`).
 - Pendant la séance : pavé numérique maison (pas le clavier iOS). Pas de vibration sur iPhone ; repos = son + flash + Wake Lock.

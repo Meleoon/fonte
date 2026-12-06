@@ -1,3 +1,5 @@
+import { MORE } from './exercises-more.js';
+
 // Bibliothèque intégrée de Fonte (textes originaux). Les identifiants sont stables : ne jamais les renommer (historique, synchro, API).
 
 export const MUSCLES = {
@@ -26,6 +28,9 @@ export const EQUIPMENT = {
   halteres: 'Haltères',
   poulie: 'Poulie',
   machine: 'Machine',
+  smith: 'Machine guidée',
+  kettlebell: 'Kettlebell',
+  elastique: 'Élastique',
   pdc: 'Poids du corps',
   autre: 'Autre'
 };
@@ -42,7 +47,7 @@ export const TYPES = {
 
 const E = (id, name, alias, muscle, secondary, equipment, type, desc) => ({ id, name, alias, muscle, secondary, equipment, type, desc });
 
-export const LIBRARY = [
+const BASE = [
   // Pectoraux
   E('bench-bb', 'Développé couché (barre)', 'bench press, barbell bench', 'pecs', ['triceps', 'delt_ant'], 'barre', 'kg',
     'Allongé, omoplates serrées et pieds ancrés, descends la barre jusqu’au bas des pecs puis pousse en gardant les coudes un peu rentrés.'),
@@ -192,6 +197,8 @@ export const LIBRARY = [
     'Selle réglée pour une jambe presque tendue en bas. Pédale avec une cadence régulière, buste relâché.')
 ];
 
+export const LIBRARY = [...BASE, ...MORE];
+
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function search(list, q, muscle, equipment) {
@@ -199,6 +206,6 @@ export function search(list, q, muscle, equipment) {
   return list.filter(e =>
     (!muscle || e.muscle === muscle || (muscle.startsWith('g:') && MUSCLES[e.muscle]?.group === muscle.slice(2))) &&
     (!equipment || e.equipment === equipment) &&
-    words.every(w => norm(e.name + ' ' + e.alias).includes(w))
+    words.every(w => norm(`${e.name} ${e.alias} ${MUSCLES[e.muscle]?.label || ''}`).includes(w))
   ).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }

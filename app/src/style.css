@@ -206,3 +206,13 @@ fieldset { border: 0; padding: 0; margin: 10px 0; } legend { color: var(--muted)
 .ymap svg { display: block; } .ymap .axis { fill: var(--muted); font-size: 9px; text-transform: capitalize; }
 .hm0 { fill: var(--surface2); } .hm1 { fill: #a8481f; } .hm2 { fill: var(--accent); }
 .tab span { font-size: .68rem; }
+
+/* Schéma des muscles */
+.mm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 300px; margin: 6px auto; }
+.mm svg { width: 100%; height: auto; }
+.mm-body * { fill: #2a2d33; stroke: none; }
+.mm-off { fill: #34383f; } .mm-sec { fill: #a8481f; } .mm-on { fill: var(--accent); }
+.mm-legend { grid-column: 1 / -1; display: flex; gap: 16px; justify-content: center; font-size: .8rem; color: var(--muted); }
+.mm-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+.mm-legend i.mm-on { background: var(--accent); } .mm-legend i.mm-sec { background: #a8481f; }
+.video-row { display: flex; gap: 8px; flex-wrap: wrap; } .video-row a { text-decoration: none; }
