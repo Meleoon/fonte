@@ -26,6 +26,7 @@ Ouvrir l'adresse GitHub Pages dans Safari → Partager → « Sur l'écran d'acc
 1. ✅ MVP : séance (chrono, séries, types, supersets, repos, RPE, notes, records, disques, échauffement, écran allumé,
    sauvegarde continue), routines et dossiers, bibliothèque de 60 exercices, historique, export/import JSON.
 2. ✅ A : graphiques par exercice (période, 1RM, charge, volume, reps), records datés, comparaison de séances, « Refaire », bannière de record.
-   ⏳ B à H : stats globales et régularité, bibliothèque étendue, programmes, partage, suivi physique, bilans.
+   ✅ B : onglet Progrès (stats par période, séries par muscle, régularité réglable, calendrier, carte annuelle).
+   ⏳ C à H : bibliothèque étendue, programmes, partage, suivi physique, bilans.
 3. ⏳ Synchro Cloudflare Workers + D1, écran « Accès Dashboard » (clé API), `docs/API.md`.
 4. ⏳ Lecture depuis le Dashboard.

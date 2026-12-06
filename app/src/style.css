@@ -181,3 +181,28 @@ fieldset { border: 0; padding: 0; margin: 10px 0; } legend { color: var(--muted)
 .pr-banner { position: fixed; top: calc(var(--safe-t) + 10px); left: 10px; right: 10px; z-index: 55; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 0; border-radius: 18px; text-align: left; color: #1f1500; background: linear-gradient(135deg, #ffd166, #ff9f1c); box-shadow: 0 12px 40px rgba(255,159,28,.45); animation: pop .45s cubic-bezier(.2,1.4,.4,1); }
 .pr-banner > span { display: flex; flex-direction: column; } .pr-banner b { font-size: 1.15rem; } .pr-banner small { opacity: .8; }
 @keyframes pop { from { transform: translateY(-30px) scale(.9); opacity: 0; } }
+
+/* Progrès */
+.streak { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.streak b { display: block; font-size: 1.8rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.streak small { color: var(--muted); font-size: .78rem; }
+.weeks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 56px; align-items: end; }
+.wk { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: var(--surface2); border-radius: 5px; position: relative; overflow: hidden; }
+.wk i { position: absolute; left: 0; right: 0; bottom: 0; background: #5d4033; }
+.wk.ok i { background: var(--accent); }
+.wk small { position: relative; font-size: .7rem; font-weight: 700; padding-bottom: 2px; }
+.mbar { display: grid; grid-template-columns: 9.5em 1fr 2.6em; gap: 8px; align-items: center; font-size: .9rem; padding: 3px 0; }
+.mbar-track { height: 10px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.mbar-track i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.mbar b { text-align: right; font-variant-numeric: tabular-nums; }
+.cal-head { display: flex; align-items: center; } .cal-head h3 { flex: 1; text-align: center; } .cap { display: inline-block; } .cap::first-letter { text-transform: uppercase; }
+.cal-head .icon-btn { font-size: 1.6rem; color: var(--text); }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal-dow { color: var(--muted); font-size: .75rem; padding-bottom: 2px; }
+.cal-day { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; font-size: .9rem; color: var(--muted); border: 0; background: none; font-variant-numeric: tabular-nums; }
+.cal-day.on { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.cal-day.today { outline: 2px solid var(--text); outline-offset: -2px; }
+.ymap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ymap svg { display: block; } .ymap .axis { fill: var(--muted); font-size: 9px; text-transform: capitalize; }
+.hm0 { fill: var(--surface2); } .hm1 { fill: #a8481f; } .hm2 { fill: var(--accent); }
+.tab span { font-size: .68rem; }

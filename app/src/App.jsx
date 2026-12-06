@@ -6,8 +6,9 @@ import { Routines } from './screens/Routines.jsx';
 import { History, WorkoutDetail } from './screens/History.jsx';
 import { ExerciseList } from './screens/Exercises.jsx';
 import { Settings } from './screens/Settings.jsx';
+import { Progress } from './screens/Progress.jsx';
 
-const TABS = [['seance', 'Séance', 'barbell'], ['historique', 'Historique', 'clock'], ['exercices', 'Exercices', 'list'], ['reglages', 'Réglages', 'gear']];
+const TABS = [['seance', 'Séance', 'barbell'], ['historique', 'Historique', 'clock'], ['progres', 'Progrès', 'chart'], ['exercices', 'Exercices', 'list'], ['reglages', 'Réglages', 'gear']];
 
 export function App() {
   const [tab, setTab] = useState('seance');
@@ -32,6 +33,7 @@ export function App() {
         {tab === 'seance' && (active ? <Workout w={active} update={update} onFinished={finished} /> : <Routines onStart={start} />)}
         {tab === 'historique' && <History onStart={start} />}
         {tab === 'exercices' && <div class="page"><h2>Exercices</h2><ExerciseList /></div>}
+        {tab === 'progres' && <Progress onStart={start} />}
         {tab === 'reglages' && <Settings />}
       </main>
       <nav class="tabs">

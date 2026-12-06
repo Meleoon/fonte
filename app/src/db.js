@@ -22,7 +22,7 @@ export const alive = rows => rows.filter(r => !r.deleted);
 export const kvGet = async (k, def) => (await db.kv.get(k))?.v ?? def;
 export const kvSet = (k, v) => db.kv.put({ k, v });
 
-export const DEFAULT_SETTINGS = { rest: 90, kgStep: 2.5, bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25] };
+export const DEFAULT_SETTINGS = { streakN: 2, rest: 90, kgStep: 2.5, bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25] };
 export const getSettings = async () => ({ ...DEFAULT_SETTINGS, ...(await kvGet('settings', {})) });
 
 // Hook : relance la requête dès que les tables lues changent.

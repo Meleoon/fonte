@@ -112,3 +112,45 @@ export function compareWorkouts(a, b) {
     return { exId, name, a: pa || null, b: pb || null };
   });
 }
+
+// Lundi 0 h (heure locale) de la semaine de t, en ms.
+export function weekStart(t) {
+  const d = new Date(t);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getTime();
+}
+const nextWeek = w => { const d = new Date(w); d.setDate(d.getDate() + 7); return d.getTime(); };
+export const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+
+// Régularité : une semaine (lundi → dimanche) est « tenue » si elle compte au moins n séances.
+// La semaine en cours ne casse jamais la série : elle ne compte que si elle est déjà tenue.
+export function streaks(workouts, n, now = Date.now()) {
+  const per = new Map();
+  for (const w of workouts) { const k = weekStart(w.start); per.set(k, (per.get(k) || 0) + 1); }
+  const cur = weekStart(now);
+  if (!per.size) return { current: 0, best: 0, thisWeek: 0, weeks: [] };
+  const weeks = [];
+  for (let k = Math.min(...per.keys()); k <= cur; k = nextWeek(k)) weeks.push({ t: k, n: per.get(k) || 0 });
+  let best = 0, run = 0;
+  for (const w of weeks) { run = w.n >= n ? run + 1 : w.t === cur ? run : 0; best = Math.max(best, run); }
+  return { current: run, best, thisWeek: per.get(cur) || 0, weeks };
+}
+
+// Statistiques d'une liste de séances. muscleOf(exId) → { muscle, secondary } ; un muscle secondaire compte pour ½ série.
+export function globalStats(workouts, muscleOf, days) {
+  const s = { count: workouts.length, volume: 0, sets: 0, duration: 0, byMuscle: {} };
+  for (const w of workouts) {
+    const st = workoutStats(w);
+    s.volume += st.volume; s.sets += st.sets; s.duration += st.duration;
+    for (const e of w.exercises) {
+      const n = e.sets.filter(x => x.done && x.type !== 'w').length, m = muscleOf(e.exId);
+      if (!n || !m) continue;
+      s.byMuscle[m.muscle] = (s.byMuscle[m.muscle] || 0) + n;
+      for (const sec of m.secondary || []) s.byMuscle[sec] = (s.byMuscle[sec] || 0) + n / 2;
+    }
+  }
+  s.avgDuration = s.count ? s.duration / s.count : 0;
+  s.perWeek = s.count / Math.max(1, days / 7);
+  return s;
+}

@@ -42,3 +42,28 @@ test('séries, records datés, comparaison', () => {
   assert.equal(c.length, 1);
   assert.deepEqual([c[0].a.kg, c[0].b.kg], [100, 90]);
 });
+
+import { weekStart, streaks, globalStats } from './calc.js';
+test('semaines et régularité', () => {
+  const day = (y, m, d, h = 18) => new Date(y, m - 1, d, h).getTime();
+  assert.equal(weekStart(day(2026, 12, 6)), new Date(2026, 10, 30).getTime()); // dimanche 6 déc → lundi 30 nov
+  assert.equal(weekStart(day(2026, 11, 30, 0)), new Date(2026, 10, 30).getTime());
+  const w = ts => ({ start: ts, exercises: [] });
+  // 3 semaines tenues (2 séances), une semaine ratée, puis 2 tenues, et semaine en cours à 1 séance
+  const ws = [
+    day(2026, 10, 5), day(2026, 10, 7), day(2026, 10, 12), day(2026, 10, 14), day(2026, 10, 19), day(2026, 10, 21),
+    day(2026, 10, 27),
+    day(2026, 11, 2), day(2026, 11, 4), day(2026, 11, 9), day(2026, 11, 11),
+    day(2026, 11, 16)
+  ].map(w);
+  const now = day(2026, 11, 18);
+  assert.deepEqual([streaks(ws, 2, now).current, streaks(ws, 2, now).best, streaks(ws, 2, now).thisWeek], [2, 3, 1]);
+  assert.equal(streaks(ws, 1, now).current, 7); // la semaine du 26 oct compte avec n = 1
+  assert.equal(streaks(ws, 2, day(2026, 11, 30)).current, 0); // semaine du 16 nov ratée → série cassée
+});
+
+test('stats globales et séries par muscle', () => {
+  const w = { start: 0, end: 3600e3, pausedMs: 0, exercises: [{ exId: 'a', sets: [{ type: 'n', kg: 10, reps: 10, done: true }, { type: 'w', kg: 5, reps: 10, done: true }] }] };
+  const s = globalStats([w, w], () => ({ muscle: 'pecs', secondary: ['triceps'] }), 14);
+  assert.deepEqual([s.count, s.volume, s.sets, s.perWeek, s.byMuscle.pecs, s.byMuscle.triceps, s.avgDuration], [2, 200, 2, 1, 2, 1, 3600e3]);
+});
