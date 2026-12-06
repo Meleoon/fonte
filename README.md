@@ -28,6 +28,8 @@ Ouvrir l'adresse GitHub Pages dans Safari → Partager → « Sur l'écran d'acc
 2. ✅ A : graphiques par exercice (période, 1RM, charge, volume, reps), records datés, comparaison de séances, « Refaire », bannière de record.
    ✅ B : onglet Progrès (stats par période, séries par muscle, régularité réglable, calendrier, carte annuelle).
    ✅ C : bibliothèque de 295 exercices (textes originaux), schéma des muscles, lien vidéo perso.
-   ⏳ D à H : programmes, partage, suivi physique, bilans.
+   ✅ Apparence : 8 styles en jour et nuit.
+   ✅ E : partage de routine par lien ou fichier, aperçu, validation stricte (`share.js`, testée par `share.test.js`).
+   ⏳ F à H : suivi physique, bilans (programmes préconçus abandonnés).
 3. ⏳ Synchro Cloudflare Workers + D1, écran « Accès Dashboard » (clé API), `docs/API.md`.
 4. ⏳ Lecture depuis le Dashboard.

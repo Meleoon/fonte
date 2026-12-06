@@ -7,6 +7,8 @@ import { History, WorkoutDetail } from './screens/History.jsx';
 import { ExerciseList } from './screens/Exercises.jsx';
 import { Settings } from './screens/Settings.jsx';
 import { Progress } from './screens/Progress.jsx';
+import { ImportSheet } from './screens/Share.jsx';
+import { codeFrom } from './share.js';
 
 const TABS = [['seance', 'Séance', 'barbell'], ['historique', 'Historique', 'clock'], ['progres', 'Progrès', 'chart'], ['exercices', 'Exercices', 'list'], ['reglages', 'Réglages', 'gear']];
 
@@ -14,6 +16,9 @@ export function App() {
   const [tab, setTab] = useState('seance');
   const [active, setActive] = useState(undefined); // undefined = chargement
   const [summary, setSummary] = useState(null);
+  // Lien de partage ouvert (…#r=…) : on garde le code et on nettoie l'adresse.
+  const [incoming, setIncoming] = useState(() => codeFrom(location.hash));
+  useEffect(() => { if (incoming) history.replaceState(null, '', location.pathname + location.search); }, []);
 
   useEffect(() => { kvGet('active', null).then(setActive); }, []);
 
@@ -44,6 +49,7 @@ export function App() {
         ))}
       </nav>
       {summary && <WorkoutDetail w={summary} title="Séance enregistrée 💪" onClose={() => setSummary(null)} />}
+      {incoming && <ImportSheet code={incoming} onClose={() => setIncoming('')} />}
       <Toasts />
     </>
   );

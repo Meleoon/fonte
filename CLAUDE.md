@@ -5,6 +5,7 @@
 - Inspiré de Hevy pour les fonctions seulement : aucun texte, image, nom ou donnée copiés de Hevy.
 - JAMAIS de clé, secret ou donnée perso dans le dépôt (secrets Cloudflare : `wrangler secret`, GitHub Secrets).
 - Apparence : 8 styles × jour/nuit dans `app/src/themes.css` (variables CSS par `[data-theme]` / `[data-mode]`), choix stocké en localStorage (`theme.js`), pas de couleur en dur dans `style.css`.
+- Partage : tout import passe par `validateShare` (`app/src/share.js`) qui reconstruit chaque objet ; ajouter un cas piégé dans `share.test.js` à chaque nouveau champ.
 - Chaque enregistrement synchronisable a `id` (UUID créé sur le téléphone), `updatedAt` (ms) et `deleted` (suppression douce) :
   ne jamais supprimer pour de vrai ni réutiliser un id. Les `id` de `app/src/exercises.js` et `exercises-more.js` sont stables (testés par `exercises.test.js`) (historique, API, Dashboard).
 - Séance en cours : clé `active` de la table `kv`, réécrite à chaque modification. Séances finies : table `workouts`

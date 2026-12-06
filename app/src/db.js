@@ -80,3 +80,15 @@ export async function importAll(data) {
   if (data.settings && Object.keys(data.settings).length) await kvSet('settings', data.settings);
   return n;
 }
+
+// Ajoute une routine reçue (déjà validée par share.js). Ne remplace jamais un exercice existant.
+export async function importRoutine(sh) {
+  const ss = {};
+  await db.transaction('rw', db.routines, db.exercises, async () => {
+    for (const c of sh.customs) { const cur = await db.exercises.get(c.id); if (!cur || cur.deleted) await save('exercises', c); }
+    await save('routines', {
+      id: uid(), name: sh.name, folderId: null, order: 999, note: sh.note,
+      exercises: sh.exercises.map(x => ({ ...x, key: uid(), ss: x.ss ? (ss[x.ss] ||= uid()) : null }))
+    });
+  });
+}

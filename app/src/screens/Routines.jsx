@@ -3,6 +3,7 @@ import { db, alive, save, remove, uid, useLive, useExercises, useSettings } from
 import { fmtSec } from '../calc.js';
 import { Icon, Menu, Sheet, toast } from '../ui.jsx';
 import { ExercisePicker } from './Exercises.jsx';
+import { ShareSheet, ImportSheet } from './Share.jsx';
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name, 'fr');
 const REST_CHOICES = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
@@ -22,6 +23,7 @@ export function Routines({ onStart }) {
   const exs = useExercises();
   const names = Object.fromEntries(exs.map(e => [e.id, e.name]));
   const [edit, setEdit] = useState(null), [menu, setMenu] = useState(null), [closed, setClosed] = useState({});
+  const [share, setShare] = useState(null), [importing, setImporting] = useState(false);
   const folders = [...data.folders].sort(byOrder);
   const sections = [...folders, { id: null, name: 'Sans dossier' }];
 
@@ -64,9 +66,12 @@ export function Routines({ onStart }) {
         );
       })}
 
+      <button class="btn ghost wide" onClick={() => setImporting(true)}>Importer une routine reçue</button>
+
       {menu?.kind === 'routine' && (
         <Menu title={menu.r.name} onClose={() => setMenu(null)} items={[
           { label: 'Modifier', fn: () => setEdit(menu.r) },
+          { label: 'Partager…', fn: () => setShare(menu.r) },
           { label: 'Dupliquer', fn: () => save('routines', { ...structuredClone(menu.r), id: uid(), name: menu.r.name + ' (copie)', order: menu.list.length }) },
           { label: 'Ranger dans un dossier…', fn: () => setMenu({ kind: 'move', r: menu.r }) },
           menu.i > 0 && { label: 'Monter', fn: () => move('routines', menu.list, menu.i, -1) },
@@ -89,6 +94,8 @@ export function Routines({ onStart }) {
           } }
         ]} />
       )}
+      {share && <ShareSheet routine={share} onClose={() => setShare(null)} />}
+      {importing && <ImportSheet onClose={() => setImporting(false)} />}
       {edit && <RoutineEdit routine={edit} folders={folders} onClose={() => setEdit(null)} />}
     </div>
   );
