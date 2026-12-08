@@ -19,7 +19,7 @@ export function ShareSheet({ routine, onClose }) {
 
   const sendLink = async () => {
     const url = linkOf(code);
-    if (navigator.share) { try { return await navigator.share({ title: routine.name, text: `Ma routine « ${routine.name} » sur Fonte`, url }); } catch (e) { if (e.name === 'AbortError') return; } }
+    if (navigator.share) { try { return await navigator.share({ title: routine.name, text: `Ma routine « ${routine.name} » sur Stratos`, url }); } catch (e) { if (e.name === 'AbortError') return; } }
     copy(url);
   };
   const sendFile = async () => {
@@ -84,7 +84,7 @@ export function ImportSheet({ code: initial, onClose }) {
           </section>
           {sh.customs.length > 0 && <p class="muted small">Exercices perso ajoutés à ta bibliothèque : {sh.customs.map(c => c.name).join(', ')}.</p>}
           {initial && !standalone() && (
-            <p class="muted small">Tu as installé Fonte sur l’écran d’accueil ? Ses données sont séparées de Safari : copie ce lien, puis dans Fonte, Séance › Importer une routine.
+            <p class="muted small">Tu as installé Stratos sur l’écran d’accueil ? Ses données sont séparées de Safari : copie ce lien, puis dans Stratos, Séance › Importer une routine.
               <button class="btn ghost small wide" onClick={() => copy(linkOf(initial))}>Copier le lien</button></p>
           )}
           <button class="btn wide" onClick={add}>Ajouter à mes routines</button>

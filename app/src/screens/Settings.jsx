@@ -82,7 +82,7 @@ export function Settings() {
         <button class="btn wide" onClick={doExport}>Exporter une sauvegarde (JSON)</button>
         <label class="btn ghost wide file-btn">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={doImport} /></label>
       </section>
-      <p class="muted small center">Fonte {__VERSION__}</p>
+      <p class="muted small center">Stratos {__VERSION__}</p>
     </div>
   );
 }

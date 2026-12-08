@@ -147,7 +147,7 @@ function Photos() {
         : <p class="muted small">Aucune photo de {POSES.find(x => x[0] === pose)[1].toLowerCase()}. Même lumière, même distance, même tenue : la comparaison sera plus parlante.</p>}
       {list.length > 1 && <button class="btn ghost wide" onClick={() => setCmp(true)}>Comparer deux photos</button>}
       <p class="muted small">Les photos restent uniquement sur ce téléphone : jamais synchronisées, ni dans la sauvegarde JSON, ni envoyées au Dashboard. Leurs métadonnées (position GPS…) sont supprimées.
-        {used != null && ` Espace utilisé par Fonte : ${fmtKg(Math.round(used / 1e5) / 10)} Mo.`}</p>
+        {used != null && ` Espace utilisé par Stratos : ${fmtKg(Math.round(used / 1e5) / 10)} Mo.`}</p>
       {photos.length > 0 && <button class="btn ghost wide" onClick={exportAll}>Exporter mes photos ({photos.length})</button>}
 
       {open && (

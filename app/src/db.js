@@ -72,7 +72,7 @@ export async function exportAll() {
 }
 
 export async function importAll(data) {
-  if (data?.app !== 'fonte') throw new Error('Ce fichier n’est pas une sauvegarde Fonte.');
+  if (data?.app !== 'fonte') throw new Error('Ce fichier n’est pas une sauvegarde Stratos.');
   let n = 0;
   await db.transaction('rw', SYNCED.map(t => db[t]), async () => {
     for (const t of SYNCED) for (const row of data[t] || []) {

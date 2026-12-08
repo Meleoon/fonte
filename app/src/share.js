@@ -37,7 +37,7 @@ function cleanExercise(e) {
 
 // Données reçues → routine propre { name, note, exercises, customs } ou erreur en français.
 export function validateShare(d) {
-  if (!isObj(d) || d.app !== 'fonte' || d.kind !== 'routine' || d.v !== 1) fail('Ce n’est pas un partage de routine Fonte.');
+  if (!isObj(d) || d.app !== 'fonte' || d.kind !== 'routine' || d.v !== 1) fail('Ce n’est pas un partage de routine Stratos.');
   if (d.exercises != null && (!Array.isArray(d.exercises) || d.exercises.length > MAX_EX)) fail(BAD);
   const customs = new Map();
   for (const e of d.exercises || []) { const c = cleanExercise(e); if (!LIB.has(c.id)) customs.set(c.id, c); }

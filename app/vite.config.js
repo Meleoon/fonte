@@ -9,10 +9,10 @@ export default defineConfig({
     preact(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Fonte',
-        short_name: 'Fonte',
+        name: 'Stratos',
+        short_name: 'Stratos',
         description: 'Carnet de musculation personnel',
         lang: 'fr',
         start_url: '.',

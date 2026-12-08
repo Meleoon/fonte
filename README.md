@@ -1,4 +1,4 @@
-# Fonte
+# Stratos
 
 Carnet de musculation personnel : PWA pour iPhone, fonctionne hors ligne, données stockées d'abord sur le téléphone.
 

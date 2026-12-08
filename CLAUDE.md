@@ -1,4 +1,4 @@
-# Fonte (PWA de musculation, iPhone)
+# Stratos, ex-Fonte (PWA de musculation, iPhone)
 
 - Choix validés (déc. 2026) : PWA Vite + Preact + Dexie, dépôt public + GitHub Pages, synchro future Cloudflare Workers + D1,
   pas de compte (appareil associé par code), kg seulement, français, thème sombre graphite / orange braise.
