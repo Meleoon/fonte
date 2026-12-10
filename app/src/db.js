@@ -16,8 +16,10 @@ db.version(1).stores({
 db.version(2).stores({ photos: 'id, date, pose' });
 // Niveau : résultats bruts des tests (rangs recalculés à l'affichage) et profil (sexe, mois de naissance).
 db.version(3).stores({ tests: 'id, date, test, updatedAt', profile: 'id, updatedAt' });
+// Défis (tentatives, avec l'instant de chaque répétition pour le fantôme) et courses (temps + distance, jamais de coordonnées GPS).
+db.version(4).stores({ attempts: 'id, ch, date, updatedAt', runs: 'id, date, updatedAt' });
 
-export const SYNCED = ['workouts', 'routines', 'folders', 'exercises', 'measures', 'tests', 'profile'];
+export const SYNCED = ['workouts', 'routines', 'folders', 'exercises', 'measures', 'tests', 'profile', 'attempts', 'runs'];
 export const uid = () => crypto.randomUUID();
 export const save = (table, obj) => db[table].put({ ...obj, updatedAt: Date.now() });
 export const remove = (table, obj) => save(table, { ...obj, deleted: true });

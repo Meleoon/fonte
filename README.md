@@ -36,5 +36,8 @@ Ouvrir l'adresse GitHub Pages dans Safari → Partager → « Sur l'écran d'acc
    ✅ Niveau : 12 tests, rangs E → S par test, compétence et global, barèmes estimés dans `app/src/baremes.json`
       (femmes et tranches d'âge dérivées d'OpenPowerlifting et des tables d'Alan Jones, scripts dans `tools/baremes/`),
       historique, avant/après, rappel de retest, forces et faiblesses, carte de rang à partager.
+      Force : position parmi les compétiteurs OpenPowerlifting (`app/src/opl.json`, `tools/baremes/opl_pct.py`).
+   ✅ Défis : paliers E → S (pompes, tractions, muscle-ups, compteur manuel), fantôme d'une série,
+      course GPS contre une course précédente (temps et distance seulement, pas de parcours).
 3. ✅ Synchro : voir H ci-dessus.
 4. ✅ Lecture depuis le Dashboard (`server.js` : `/api/hevy` lit Fonte dès que `fonte.json` existe).

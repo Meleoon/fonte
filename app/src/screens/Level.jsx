@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
 import B from '../baremes.json';
+import OPL from '../opl.json';
 import { db, save, remove, uid, alive, useLive, finishedWorkouts, useExercises } from '../db.js';
-import { evaluate, rate, series, stale, ageAt, bandOf, sexOf, epley, parseNum, parseTime, fmtValue, fmtNum, checkEntry, thresholds } from '../ranks.js';
+import { evaluate, rate, series, stale, ageAt, bandOf, sexOf, epley, percentile, parseNum, parseTime, fmtValue, fmtNum, checkEntry, thresholds } from '../ranks.js';
 import { LineChart, Chips } from '../chart.jsx';
 import { Icon, Sheet, toast, dateFr } from '../ui.jsx';
 import { ImageSheet, themeOf } from './Review.jsx';
@@ -13,6 +14,11 @@ const COMP = Object.fromEntries(B.competences.map(c => [c.id, c]));
 const SEX = { M: 'homme', F: 'femme' };
 const RankTag = ({ x }) => x?.rank ? <span class={'rank r' + x.note}>{x.rank}</span> : null;
 const pctText = x => (x?.pct != null && x.i < 5 ? `${x.pct} % vers ${B.ranks[x.i + 1]}` : x?.beyond != null ? `+${x.beyond} % au-delà de S` : '');
+// Force : position parmi les compétiteurs OpenPowerlifting de même sexe et tranche d'âge (données réelles, pas un barème).
+const oplText = (t, x, profile) => {
+  const q = t.unit === 'xbw' && x?.band ? percentile(OPL, sexOf(profile), x.band, t.id, x.value) : null;
+  return q ? `Mieux que ${q.pct} % des compétiteurs` : '';
+};
 const globalText = g => `${g.rank} · ${fmtNum(g.score)} / 6`;
 const MONTH = /^(\d{4})-(\d{2})$/;
 
@@ -80,6 +86,7 @@ export function Level() {
                   <span>{t.label}
                     <small class="muted">{x ? `${fmtValue(t, x.value)} · ${dateFr(x.entry.date)}` : 'Pas encore testé'}</small>
                     {x && <small>{x.reason || pctText(x)}</small>}
+                    {x && oplText(t, x, profile) && <small class="muted">{oplText(t, x, profile)}</small>}
                   </span>
                   <RankTag x={x} />
                 </button>
@@ -198,6 +205,7 @@ function TestForm({ test, entry = {}, profile, onClose }) {
       {test.comp === 'endurance' && <label class="inline">Sur tapis (1 % de pente)<input type="checkbox" checked={mill} onChange={e => setMill(e.target.checked)} /></label>}
       <label>Note (facultatif)<input value={note} maxlength="200" onInput={e => setNote(e.target.value)} /></label>
       {r && <p class="center"><RankTag x={r} /> {r.reason || pctText(r)}</p>}
+      {r && oplText(test, r, profile) && <p class="center small muted">{oplText(test, r, profile)} ({SEX[sexOf(profile)]}s {r.band.replace('-', '–')} ans, OpenPowerlifting)</p>}
       <button class="btn wide" onClick={ok}>Enregistrer</button>
       {entry.id && <button class="btn ghost danger wide" onClick={async () => { if (confirm('Supprimer ce résultat ?')) { await remove('tests', entry); onClose(); } }}>Supprimer</button>}
     </Sheet>
@@ -275,8 +283,10 @@ function Sources({ profile, onClose }) {
           </div>
         );
       })}
+      {band && OPL.n[sex]?.[band] && <p class="small"><b>Force, en plus du rang :</b> ta position parmi {OPL.n[sex][band].squat.toLocaleString('fr-FR')} compétiteurs réels ({SEX[sex]}s {band.replace('-', '–')} ans, compétitions sans équipement). Ce sont des compétiteurs entraînés, plus forts que la moyenne des gens : « mieux que 30 % » est déjà un bon niveau.</p>}
       <h3>Sources</h3>
       {Object.values(B.sources).map(s => <p class="muted small">{s}</p>)}
+      <p class="muted small">Percentiles force : meilleur rapport charge / poids de corps de chaque athlète, compétitions SBD sans équipement, données OpenPowerlifting (domaine public) du {OPL.date.split('-').reverse().join('/')}.</p>
       <p class="muted small">Les seuils sont dans le fichier baremes.json de l’appli : modifier un seuil recalcule tous les rangs.</p>
     </Sheet>
   );

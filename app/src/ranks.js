@@ -150,3 +150,13 @@ export function checkEntry(test, e, now = Date.now()) {
   if (v == null || v < test.range[0] || v > test.range[1]) return 'Résultat hors des valeurs possibles.';
   return null;
 }
+
+// Percentile force (OpenPowerlifting, opl.json) : part des compétiteurs de même sexe et tranche d'âge
+// dont le meilleur rapport charge / poids de corps est inférieur ou égal au tien. null si pas de données.
+export function percentile(P, sex, band, lift, v) {
+  const p = P?.p?.[sex]?.[band]?.[lift];
+  if (!p || !(v > 0)) return null;
+  let k = 0;
+  while (k < p.length && p[k] <= v) k++;
+  return { pct: k, n: P.n[sex][band][lift] };
+}

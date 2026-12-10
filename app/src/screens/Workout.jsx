@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { finishedWorkouts, save, uid, useExercises, useSettings } from '../db.js';
 import { bests, newRecords, plates, warmup, fmtKg, fmtSec, fmtDur, workoutStats } from '../calc.js';
-import { Icon, Menu, Sheet, toast, useNow, beep, chime, unlockAudio } from '../ui.jsx';
+import { Icon, Menu, Sheet, toast, useNow, beep, chime, unlockAudio, useWakeLock } from '../ui.jsx';
 import { ExercisePicker } from './Exercises.jsx';
 
 const TYPE_LABEL = { w: 'É', d: 'D', f: 'X' };
@@ -115,14 +115,7 @@ export function Workout({ w, update, onFinished }) {
 
   useEffect(() => { finishedWorkouts().then(setWs); }, []);
 
-  // Écran allumé pendant la séance (redemandé au retour au premier plan).
-  useEffect(() => {
-    let lock;
-    const get = async () => { try { if (document.visibilityState === 'visible') lock = await navigator.wakeLock?.request('screen'); } catch { /* non dispo */ } };
-    get();
-    document.addEventListener('visibilitychange', get);
-    return () => { document.removeEventListener('visibilitychange', get); lock?.release().catch(() => {}); };
-  }, []);
+  useWakeLock(); // écran allumé pendant la séance
 
   // Fin du repos : on compare à l'heure de fin, donc juste même après une mise en arrière-plan.
   useEffect(() => {

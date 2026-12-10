@@ -173,3 +173,20 @@ test('exercices conseillés : présents dans la bibliothèque', async () => {
   for (const c of B.competences) for (const id of c.ex) assert.ok(ids.has(id), id);
   for (const t of B.tests) if (t.exId) assert.ok(ids.has(t.exId), t.exId);
 });
+
+test('percentile OpenPowerlifting', async () => {
+  const { percentile } = await import('./ranks.js');
+  const P = JSON.parse(readFileSync(new URL('./opl.json', import.meta.url)));
+  for (const s in P.p) for (const b in P.p[s]) for (const l in P.p[s][b]) {
+    const p = P.p[s][b][l];
+    assert.equal(p.length, 99);
+    for (let k = 1; k < 99; k++) assert.ok(p[k] >= p[k - 1], `${s} ${b} ${l} trié`);
+    assert.ok(P.n[s][b][l] > 1000);
+  }
+  const p = P.p.M['18-29'].squat;
+  assert.equal(percentile(P, 'M', '18-29', 'squat', p[49]).pct >= 50, true);
+  assert.equal(percentile(P, 'M', '18-29', 'squat', 0.1).pct, 0);
+  assert.equal(percentile(P, 'M', '18-29', 'squat', 9).pct, 99);
+  assert.equal(percentile(P, 'M', '18-29', 'pullups', 1), null);
+  assert.equal(percentile(P, 'M', '18-29', 'squat', null), null);
+});

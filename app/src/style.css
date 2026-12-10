@@ -294,3 +294,14 @@ input[type="range"] { padding: 0; min-height: 44px; background: none; border: 0;
 .lv-src { padding: 8px 0; border-top: 1px solid var(--line); } .lv-src > small { display: block; }
 .lv-th { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 4px; font-size: .78rem; }
 .lv-th span { background: var(--surface2); border-radius: 8px; padding: 4px; text-align: center; } .lv-th small { display: block; font-weight: 800; color: var(--accent); }
+/* Défis et fantômes */
+.tiers { display: flex; gap: 6px; } .tiers .rank { flex: 1; min-width: 0; }
+.rank.off { opacity: .35; }
+.countdown { text-align: center; font: 800 4.5rem/1.1 var(--font-h); font-variant-numeric: tabular-nums; color: var(--accent); margin: 16px 0; }
+.tap-zone { width: 100%; min-height: 42vh; border-radius: var(--r); border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.tap-zone b { font-size: 5rem; line-height: 1; font-variant-numeric: tabular-nums; } .tap-zone small { color: var(--muted); }
+.tap-zone:active { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); transform: none; }
+.duel > div { display: grid; grid-template-columns: 5.5em 1fr 2.5em; gap: 8px; align-items: center; font-size: .9rem; padding: 3px 0; }
+.duel b { text-align: right; font-variant-numeric: tabular-nums; }
+.duel .ghost i { background: var(--muted); }
+.duel-diff { font-size: 1.4rem; font-weight: 800; } .duel-diff.ahead { color: var(--ok); } .duel-diff.behind { color: var(--fail); }

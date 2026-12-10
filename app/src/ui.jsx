@@ -60,6 +60,18 @@ export function Toasts() {
   return <div class="toasts">{list.map(t => <div class="toast" key={t.id}>{t.msg}</div>)}</div>;
 }
 
+// Écran allumé tant que le composant est affiché (redemandé au retour au premier plan).
+export function useWakeLock(on = true) {
+  useEffect(() => {
+    if (!on) return;
+    let lock;
+    const get = async () => { try { if (document.visibilityState === 'visible') lock = await navigator.wakeLock?.request('screen'); } catch { /* non dispo */ } };
+    get();
+    document.addEventListener('visibilitychange', get);
+    return () => { document.removeEventListener('visibilitychange', get); lock?.release().catch(() => {}); };
+  }, [on]);
+}
+
 export function useNow(ms = 1000) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t); }, [ms]);
